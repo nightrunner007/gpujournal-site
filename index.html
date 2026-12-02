@@ -7108,6 +7108,263 @@ var ARTICLES = [
     "deploy-sarvam-105b-1711",
     "gpu-rental-cost"
   ]
+},
+{
+  "slug": "deploy-amazon-ergo",
+  "hubSlug": "model-deployment",
+  "title": "Deploy Amazon Ergo — self-host the 1.1T open-weight MoE, or just pay Bedrock $1/$3?",
+  "excerpt": "Amazon’s first in-house open-weight frontier model is a coding-agent specialist with a trillion-parameter appetite: 1,105,550,933,760 parameters by our count of the weight files, 626 GB even in its smallest official checkpoint, and a 1-million-token context. Amazon will happily rent it back to you on Bedrock at $1 per million input tokens and $3 per million output — cheap, per token, against any node you can rent. So the self-hosting question is not “can you run it” — vLLM and SGLang both shipped support on day one — it is whether any rental node earns its keep against that per-token price, and what you get for the money besides tokens: custody of the weights, a fine-tune of your own, a flat bill. This guide measures the downloads, prices the honest nodes, does the break-even arithmetic in the open, and says plainly where the public record runs out — because on the one framework throughput figure that exists, the token arbitrage does not pay for the node. The reasons to self-host Ergo are real, but they are not that one.",
+  "publishedDate": "2026-12-02",
+  "readMinutes": 19,
+  "cta": [
+    [
+      "Compare GPU prices across every provider",
+      "#/board"
+    ],
+    [
+      "The model page for Amazon Ergo",
+      "#/model/amazon-ergo"
+    ]
+  ],
+  "ctaClosing": true,
+  "tldr": [
+    {
+      "label": "Amazon Bedrock — the baseline",
+      "vram": "Amazon Bedrock · Global CRIS, Standard tier",
+      "bestFit": "The baseline. Nothing to break even — no fixed cost. Zero data retention, no hardware to feed, over 400 output tok/s per stream on Trainium3 (Amazon’s figure). US-only routing (US CRIS) costs 10% more: $1.10 / $3.30. Cross-Region inference only — there is no in-Region option. Amazon Bedrock — $1.00 in / $3.00 out per 1M tokens, $0.03 cached read.",
+      "price": "$1.00 in / $3.00 out per 1M tokens"
+    },
+    {
+      "label": "8× H200 — the cheapest honest node (vLLM only)",
+      "vram": "RunPod Community · 8× H200",
+      "bestFit": "Fits — the shape vLLM’s own H200 preset documents (one 8×H200 node, MXFP4 experts on Marlin). SGLang does not cover Hopper — its MXFP4 kernels require Blackwell. Nobody has published an H200 throughput for this model, so no $/1M figure is printed for it; break-even is ≈6.99B output tokens/month, a sustained ≈2,659 output tok/s on output-only accounting. RunPod Community · 8× H200 — $28.72/hr, $20,965.60/mo.",
+      "price": "$28.72/hr · $20,965.60/mo"
+    },
+    {
+      "label": "8× B200 — framework-validated in both engines",
+      "vram": "RunPod Community · 8× B200",
+      "bestFit": "Fits. $8.31 per 1M output tokens under the labelled assumption in the cost section (vLLM’s published GB300 rate applied to this node unchanged — it likely flatters the B200). Break-even is ≈11.64B output tokens/month, a sustained ≈4,430 output tok/s — ≈2.8× the one published interactive rate. RunPod Community · 8× B200 — $47.84/hr, $34,923.20/mo.",
+      "price": "$47.84/hr · $34,923.20/mo"
+    },
+    {
+      "label": "4× GB300 — SGLang’s smallest validated footprint",
+      "vram": "Verda · 4× GB300",
+      "bestFit": "Fits. $21.26 per 1M output tokens at the recipe’s own rate — the dearest token in this table: you pay for the smallest node and the lowest latency, not for cheap tokens. Break-even is ≈14.90B output tokens/month. Verda · 4× GB300 — $61.24/hr, $44,705.20/mo.",
+      "price": "$61.24/hr · $44,705.20/mo"
+    }
+  ],
+  "metricTitle": "The short answer",
+  "metricBody": "For almost everyone, pay Bedrock. At $1 in / $3 out per million tokens with zero data retention, Amazon has priced Ergo so that a rented node has to run hot around the clock to compete on tokens alone: the cheapest honest node in this guide, 8× H200 on RunPod Community at $28.72 an hour, $20,965.60 a month (checked Dec 2, 2026), must sustain roughly 2,659 output tokens a second, every second of the month, before it has produced what Bedrock sells for the same money — and no H200 throughput for this model has been published by anyone, so even that target is arithmetic, not a benchmark. Self-host when the reason is not token arbitrage: you need the weights themselves (a fine-tune, an eval harness, an air-gapped deployment), you need flat and predictable spend at very high volume, or your code cannot leave your own infrastructure. If you do self-host, the routes are real and documented from day one: vLLM ships a dedicated Ergo image with an 8×H200 preset and a GB300 default; SGLang validates 8× Blackwell for the MXFP4 checkpoint and adds a Trainium3 route through its Neuron plugin. Download the MXFP4 checkpoint, 626.06 GB measured — and read the licence first, because its one sharp edge (a revenue trigger for model-as-a-service businesses) is exactly the clause a hosting business trips over. Monthly = hourly × 730, computed exactly. Break-evens are output-only accounting (every token valued at Bedrock’s $3.00 output rate, inputs free) unless a mix is stated — the mix table is in the cost section, and input-heavy agentic mixes move the target further away, not closer. The one published throughput figure in this guide is vLLM’s: ~200 output tok/s per GPU at 100 tok/s per user (1K in / 1K out) with DSpark speculative decoding, on two 4-GPU GB300 trays. It is an interactive operating point, not a batch maximum; no maximum-throughput figure exists for this model on any hardware. Node prices are the cheapest verified single-provider routes in our Dec 2, 2026 snapshot; 8-GPU node maths uses per-GPU on-demand offers that compose into a node (RunPod Community H200 $3.59/GPU/hr, B200 $5.98/GPU/hr; Verda GB300 $15.31/GPU/hr).",
+  "datedTables": [
+    {
+      "heading": "What you are actually downloading — the model card, configs and file listings, read Dec 2, 2026",
+      "intro": "From the repositories’ model cards, configs and file listings, read Dec 2, 2026 — sizes measured from the repositories’ own file lists through the Hugging Face API, and parameters counted tensor by tensor from the safetensors headers of the BF16 repository, not quoted from the announcement:",
+      "cols": [
+        "The fact",
+        "The detail"
+      ],
+      "rows": [
+        [
+          "The count:",
+          "the BF16 repository’s 65 shards hold 1,105,550,933,760 parameters — 1.1056 trillion — so Amazon’s “1.1T” headline is honest. Almost everything is BF16 in that repo (1,103,267,627,008 elements); the embedding matrix ships in FP32 (2,147,483,648 elements, 262,144 × 8,192), and the frameworks note an FP32 LM head alongside it. Architecture ErgoForCausalLM, model type ergo, 64 layers: one dense ReLU² layer, then 63 MoE layers."
+        ],
+        [
+          "Active parameters: 55B per token — Amazon’s figure",
+          ", and the config supports it: each MoE layer routes to 8 of 256 experts (sigmoid top-k routing, DeepSeek-style load balancing) plus one always-on shared expert, so about 5.0% of the total parameters work on any given token. The catch is the usual MoE one: all 1.1056T parameters have to live in memory whether they fire or not."
+        ],
+        [
+          "Three checkpoints, three downloads, measured:",
+          "the primary MXFP4 repo (Amazon-FMR/Ergo) totals 626,061,868,552 bytes — 626.06 GB across 65 shards (tensor data 625.99 GB by the repo’s own index). MXFP8 (Ergo-mxfp8) measures 1,167,227,747,848 bytes — 1.167 TB. BF16 (Ergo-bf16) measures 2,215,736,638,984 bytes — 2.216 TB. Only the routed experts are quantized in the MXFP builds — attention, the dense layer, the shared expert, norms, router, embeddings and LM head stay in native precision (the frameworks’ statement, and the reason MXFP4 is 626 GB rather than the ~553 GB a naive 1.1056T × 0.5 bytes would suggest)."
+        ],
+        [
+          "The fourth download:",
+          "Ergo-dspark, a separate 3.24B-parameter speculative-decoding draft (5 layers, BF16, 6,476,228,114 bytes — 6.48 GB, draft block of 8 tokens). Both frameworks wire it in as an overlay; vLLM’s published GB300 rate was measured with it on. Budget the extra 6.48 GB and the draft’s own KV share if you use it."
+        ],
+        [
+          "Context and output:",
+          "1,048,576 tokens of context (max_position_embeddings in the config), up to 131,072 tokens of output (the generation config’s max_new_tokens; defaults temperature 1.0, top_p 0.99). Attention is grouped-query (64 query heads, 8 KV heads, head dim 128), and 48 of the 64 layers use a 512-token sliding window while every fourth layer attends globally — the design that keeps the 1M context’s KV cache bounded, priced in the memory section."
+        ],
+        [
+          "The job it does:",
+          "software engineering and agentic work — long-running coding tasks with tool calls framed by dedicated CONTROL tokens. The card’s own limits, stated plainly: text only (no images or screenshots), fixed reasoning effort (it always reasons, so simple tasks spend more output tokens), and a deliberately narrower focus — Amazon itself expects weaker relative results on general knowledge and scientific reasoning."
+        ],
+        [
+          "Benchmarks are Amazon’s, and its own table is not a sweep:",
+          "the card reports 74.2 on DeepSWE, 31.5 on FrontierSWE v2, 46.2 on Terminal-Bench 4.0 and 65.4 pass@1 on its internal FMR-Bench AI SWE. In the same table, Kimi K3.1 Pro scores higher on DeepSWE (77.9) and Terminal-Bench (63.3) — Ergo leads the listed open-weight field on FrontierSWE v2 and on Amazon’s internal bench. Print the claim with its provenance: a strong coding model by its maker’s runs, not the top of every column in its own comparison."
+        ],
+        [
+          "Licence: the Amazon Ergo Open-Weights License",
+          "— a custom licence, declared as license: other in the repo metadata with the full text in LICENSE.md. Free of charge, commercial use allowed, with an acceptable use policy and one revenue trigger that matters. The full read is in the licence section below."
+        ]
+      ]
+    },
+    {
+      "heading": "The memory maths: why this is a node, and which node",
+      "intro": "The floor is set by the smallest checkpoint and the frameworks’ own sizing tables — SGLang’s cookbook publishes weights-per-GPU for each validated topology, and vLLM’s recipe builds its presets around the same shapes. The arithmetic below is from the measured downloads and the config, and it lands where the frameworks land:",
+      "cols": [
+        "The step",
+        "The maths"
+      ],
+      "rows": [
+        [
+          "MXFP4 weights: 626.06 GB (583.07 GiB) as downloaded.",
+          "Spread evenly over 8 GPUs that is ~73 GiB a card before anything else loads; SGLang’s own table says ~74 GiB per GPU at TP8 · EP8 — the two agree. An 8× H200 node carries 1,128 GB of HBM in total, an 8× B200 node 1,536 GB, so both hold the MXFP4 build with hundreds of GB left for KV cache and runtime. Over 4× GB300, SGLang puts weights at ~147 GiB per GPU — the smallest validated datacenter footprint."
+        ],
+        [
+          "MXFP8 weights: 1,167.23 GB.",
+          "SGLang’s figure is ~137 GiB per GPU over 8× Blackwell — an 8× B200 shape. It does not fit an 8× H200 node’s 1,128 GB with any room to work, and neither framework offers a Hopper route for it."
+        ],
+        [
+          "BF16 weights: 2,215.74 GB.",
+          "SGLang’s minimum for the full-precision build is 16× Blackwell. On the rental board that is two 8× B200 nodes before you have served a token — priced in this guide only as the reason the quantized checkpoints are the deployment story."
+        ],
+        [
+          "KV cache is the second budget, and the architecture caps it.",
+          "Only the 16 global layers grow KV with context: at BF16 that is 64 KiB per token (16 layers × 8 KV heads × 128 head dim × K and V × 2 bytes), so one full 1M-token sequence costs 64 GiB of KV — 32 GiB with the FP8 KV option, matching SGLang’s published ~32 GiB. The 48 sliding-window layers are capped at 512 tokens each: at most ~96 MiB per sequence, whatever the context. At a more ordinary 128K context, one sequence’s global KV is 8 GiB at BF16. Long-context agentic work is affordable on these nodes; it is the weights, not the cache, that set the floor."
+        ],
+        [
+          "8× 80 GB cards (640 GB): no.",
+          "The MXFP4 weights alone are 583 GiB, leaving ~57 GiB across the whole node for KV, activations and two frameworks’ runtime — and no framework offers the shape: vLLM’s presets start at 8× H200, SGLang’s at Blackwell. The 8× 80 GB node that serves so many large open models is not an Ergo route, and this guide prices none."
+        ],
+        [
+          "H100: no route at all.",
+          "Neither framework names Hopper’s smaller sibling in any preset, topology or image architecture for this model. If an H100 route appears, it will be news; today it does not exist in either serving record."
+        ]
+      ]
+    },
+    {
+      "heading": "Serving reality: two frameworks from day one, one dedicated image, one silicon boundary",
+      "intro": "Ergo’s serving record is unusually complete for a two-day-old model — both major open-source engines document it by name — and it has one hard boundary worth knowing before you rent anything: the two engines cover different hardware. Proven below means the framework’s own documentation names this model, its checkpoints or its validated topologies.",
+      "cols": [
+        "Route",
+        "Status",
+        "What the record says"
+      ],
+      "rows": [
+        [
+          "vLLM",
+          "Proven — the widest hardware cover",
+          "Support ships as a dedicated container image, vllm/vllm-openai:amazon-fmr-ergo, “until Ergo support is in a vLLM release” — treat the image as part of the release. Its recipe documents three presets that matter here: the default, 4× GB300 (TP4 · EP4, MXFP4); an 8× H200 preset — one node, attention TP4 with data parallelism 2, routed experts EP8 running the MXFP4 weights on Marlin kernels, BF16 KV cache, DSpark draft attached, one API server per DP rank behind vllm-router; and an 8× B300 preset (TP8 · EP8, FP8 KV). The recipe’s one published speed — ~200 output tok/s per GPU at 100 tok/s per user, 1K in / 1K out, with DSpark — was measured on two 4-GPU GB300 trays. The BF16 checkpoint can also be loaded with its experts quantized to MXFP8 at load time. The baseline command, from the recipe: The baseline command, from the recipe: export VLLM_USE_RUST_FRONTEND=1 vllm serve Amazon-FMR/Ergo \\   --max-model-len 1048576 \\   --override-generation-config '{\"max_new_tokens\": 131072}' \\   --enable-prefix-caching \\   --async-scheduling \\   --enable-expert-parallel \\   --tensor-parallel-size 4 \\   --enable-auto-tool-choice \\   --tool-call-parser ergo \\   --reasoning-parser ergo"
+        ],
+        [
+          "SGLang",
+          "Proven — Blackwell, Vera Rubin and Trainium",
+          "A full cookbook with per-platform deployment commands and verification badges. Validated minimum footprints: MXFP4 on 4× GB300, or 8× Vera Rubin / B300 / B200 / GB200 (plus 2× DGX Station with host-backed experts); MXFP8 on 8× of the same Blackwell class; BF16 on 16×. Its stated boundary, in its own words’ substance: both the MXFP4 and MXFP8 MoE kernels require SM100+ NVIDIA GPUs (Blackwell / Vera Rubin) — SGLang is not a Hopper route for the quantized checkpoints. Extras the cookbook documents: DSpark speculative decoding, FP8 KV cache, HiCache host-DRAM offload for long agentic sessions, and MegaMoE fused kernels on NVLink domains. Tensor and expert parallel sizes must be equal (--ep-size = --tp-size) — a configuration fact that shapes every topology above."
+        ],
+        [
+          "AWS Trainium3 (via SGLang)",
+          "Proven — Amazon silicon serving Amazon’s model",
+          "SGLang’s Neuron plugin serves the MXFP4 checkpoint on one trn3.48xlarge as a single TP128 engine, or split into prefill and decode nodes moving KV over EFA, at contexts up to 1M. This is the same silicon family Bedrock runs Ergo on (Amazon states over 400 output tok/s there). The boundaries are printed in the cookbook: greedy decoding only, no speculative decoding, first launch compiles for tens of minutes, and the reasoning/tool-call parsers are not yet validated on Trainium. There is no rental-board price for Trainium in this guide — it is an AWS instance, not a board offer — so it is documented, not priced."
+        ],
+        [
+          "Amazon Bedrock",
+          "The hosted route",
+          "Model ID amazon.ergo-1.0, through US Geo and Global cross-Region inference profiles only — in-Region inference is not supported, which is a compliance fact some buyers will trip on. Zero data retention and zero operator access, per Amazon. Standard, Flex and Batch tiers are all at the same rate. A Turbo mode on Trainium3SR (2,200 tok/s, Amazon’s figure) is in limited preview with pricing still to be announced — a diary item, not a route you can buy today."
+        ]
+      ],
+      "after": "The vLLM baseline above is the recipe’s default configuration (4× GB300, MXFP4), read Dec 2, 2026; the H200 and B300 presets layer their own parallelism and router setup on top of it — follow the recipe’s preset for your hardware rather than adapting this command by hand. Pin your revision when you deploy: the MXFP4 repository was still being updated the morning after release (last modified Dec 2, 2026, 07:22 UTC)."
+    },
+    {
+      "heading": "Bedrock’s price list — AWS’s own model card, read Dec 2, 2026",
+      "intro": "Bedrock’s side of the ledger is exact, from AWS’s own model card (read Dec 2, 2026):",
+      "cols": [
+        "Bedrock inference option",
+        "Input /1M",
+        "Output /1M",
+        "Cache read /1M",
+        "Cache write (30 min) /1M"
+      ],
+      "rows": [
+        [
+          "Global CRIS (Standard tier)",
+          "$1.00",
+          "$3.00",
+          "$0.03",
+          "$1.25"
+        ],
+        [
+          "US CRIS (Standard tier)",
+          "$1.10",
+          "$3.30",
+          "$0.033",
+          "$1.375"
+        ]
+      ],
+      "after": "Standard, Flex and Batch tiers are priced the same. The cached-input rate is the sleeper figure for agentic work: a coding agent resends a long, mostly unchanged context every turn, and at $0.03 per million cached tokens the input side of a Bedrock bill can nearly vanish — which pushes the self-host break-even further out than the headline $1/$3 suggests. Amazon’s own worked example of the economics: on its internal AI SWE benchmark, Ergo on Bedrock averaged $1.41 per task (Amazon’s announcement figure, at 65.4 pass@1)."
+    },
+    {
+      "heading": "The break-even arithmetic — mixes stated, because the mix is the answer",
+      "intro": "The self-host side has exactly one published speed to build on, and this guide builds on it only with its name attached. vLLM’s recipe reports ~200 output tok/s per GPU for the GB300 configuration at an interactive operating point (100 tok/s per user, 1K in / 1K out, DSpark on). Applied unchanged to an 8-GPU node, that is ~1,600 output tok/s — 5.76M output tokens an hour — which prices the 8× B200 node’s output at $8.31 per million ($47.84 ÷ 5.76M), against Bedrock’s $3.00. On a 1:1 input:output mix the same assumption gives $4.15 per million tokens blended, against Bedrock’s $2.00 blended. The assumption likely flatters the B200 (the rate was measured on GB300 trays, the faster card), and no H200 rate exists at all — which is why the H200 row of the TL;DR carries a break-even instead of a price.",
+      "cols": [
+        "The accounting",
+        "The numbers"
+      ],
+      "rows": [
+        [
+          "Output-only accounting (inputs valued at zero, every output token at Bedrock’s $3.00)",
+          "The 8× H200 node ($20,965.60/mo) breaks even at 6,989M output tokens a month — a sustained ≈2,659 output tok/s. The 8× B200 node ($34,923.20/mo) needs 11,641M a month — ≈4,430 output tok/s sustained. The 4× GB300 node ($44,705.20/mo) needs 14,902M — ≈5,670 output tok/s."
+        ],
+        [
+          "At a 1:1 input:output mix (blended Bedrock value $2.00 per million total tokens)",
+          "The H200 node needs 10,483M total tokens a month; the B200 node 17,462M."
+        ],
+        [
+          "At a 4:1 input:output mix",
+          "— closer to agentic coding, where long contexts are resent and outputs are comparatively short (blended $1.40): the H200 node needs 14,975M total tokens a month, the B200 node 24,945M. And this still values cached input at the full $1.00; at Bedrock’s $0.03 cached rate, a cache-friendly agent workload is cheaper again, and the target moves further away."
+        ],
+        [
+          "The comparison that decides it:",
+          "break-even on the B200 node needs ≈4,430 output tok/s sustained — ≈2.8× the only published rate for this model (vLLM’s ~1,600 output tok/s for 8 GB300 GPUs at the interactive point). Run at that published rate flat out, all month, the B200 node produces output Bedrock sells for $12,614.40 — against $34,923.20 of rent. Higher-throughput batch operating points surely exist; nobody has published one, so no honest guide can price one. The day a framework publishes a batch rate for Ergo, this section gets a second column."
+        ]
+      ],
+      "after": "So the verdict on cost is a clean negative, and it is worth stating without varnish: at every figure on the public record, Bedrock is the cheaper way to buy Ergo tokens. Self-hosting is the purchase of other things — the weights in your own building, a fine-tune that is yours, a flat bill at volumes where per-token pricing becomes the risk, an air gap. Those are good reasons. They are just not a discount."
+    },
+    {
+      "heading": "The licence: read §3 before you build a hosting business on it (Amazon Ergo Open-Weights License, read Dec 2, 2026)",
+      "intro": "The Amazon Ergo Open-Weights License — verified on Dec 2, 2026. Three conditions carry the weight:",
+      "cols": [
+        "The clause",
+        "What it says"
+      ],
+      "rows": [
+        [
+          "The grant — broad, and free of charge",
+          "The repositories declare license: other with license_name: amazon-ergo-open-weight-license, and the full text ships as LICENSE.md in every checkpoint repo. The grant is broad and free of charge: use, run, deploy, copy, fine-tune or otherwise modify, merge, publish, distribute, sublicense and sell copies of the model, and let your customers do the same."
+        ],
+        [
+          "The Model-as-a-Service trigger (§3)",
+          "The Model-as-a-Service trigger (§3): if you or your affiliates run a “Model as a Service business” — providing third parties access to models for inference or fine-tuning via API or hosted endpoint, where those third parties control the inputs or training data — and that business’s aggregate gross revenue exceeds US$20,000,000 in any consecutive 12 months, you must enter a separate written agreement with Amazon before offering Ergo (or a customised version) as part of that business."
+        ],
+        [
+          "The carve-outs, and the remaining conditions",
+          "The carve-outs matter as much as the trigger: §3 does not apply to internal use, to research, to commercial activity that is not a Model-as-a-Service business, or to using Ergo as a component powering features of your own product or service. A company running Ergo inside its own coding pipeline, or inside a product it sells, is untouched by the trigger at any revenue. A company selling Ergo API access crosses it at $20M — which makes this licence, in effect, free for users and product builders, and a negotiation for large hosting resellers. The remaining conditions: include the licence in copies (§1); comply with applicable law and the attached Acceptable Use Policy (§2 — the standard prohibitions, plus responsible-AI duties: disclose risks to end users, human oversight for consequential decisions, not for under-18s, not validated for EU AI Act high-risk uses); and do not use Ergo to reverse-engineer or reconstruct its training data (§4). The licensor is Amazon Media EU S.à r.l. for licensees in the EEA, Switzerland or the UK, and Amazon.com Services LLC elsewhere. Set against this month’s research-only rivals, this is a genuinely commercial licence — but it is a custom one, so read it rather than assuming Apache-shaped terms."
+        ]
+      ]
+    }
+  ],
+  "licenceTitle": "How we check",
+  "licenceBody": "Amazon Frontier Model Research, Amazon-FMR/Ergo (MXFP4) model card, config.json, generation_config.json, LICENSE.md and file listing via the Hugging Face API (revision 368c86648a928e769539f3f720a42aa85450d1eb, created Nov 23, 2026, last modified Dec 2, 2026 07:22 UTC) — architecture, sampling defaults, benchmark table, limitations, licence name. Weights measured from the API file listing: 626,061,868,552 bytes of safetensors across 65 shards; tensor total 625,993,710,592 bytes per the repo’s own index. Read Dec 2, 2026. Amazon Frontier Model Research, Amazon-FMR/Ergo-bf16 (revision f47e685e) — parameters counted tensor by tensor from the safetensors headers of all 65 shards: 1,105,550,933,760 total (1,103,267,627,008 BF16 elements; 2,283,306,752 FP32 elements, including the FP32 embedding of 2,147,483,648); file total 2,215,736,638,984 bytes. Ergo-mxfp8 (revision badd2eca): 1,167,227,747,848 bytes. Ergo-dspark (revision dd6ea892): 3.24B-parameter draft, 6,476,228,114 bytes, block size 8. Read Dec 2, 2026. AWS, Amazon Ergo-1.0 — Amazon Bedrock model card — the pricing table (Global CRIS $1.00 / $3.00 / $0.03 / $1.25; US CRIS $1.10 / $3.30 / $0.033 / $1.375 per 1M tokens; Standard, Flex and Batch at the same rate), over 400 output tok/s on Bedrock, zero data retention, model ID and cross-Region-only availability. Read Dec 2, 2026. The $1.41-per-task figure is Amazon’s announcement figure for its internal AI SWE benchmark, as published in our Dec 1, 2026 story from Amazon’s launch post. vLLM, Ergo recipe — the dedicated image vllm/vllm-openai:amazon-fmr-ergo (multi-arch: x86_64 for B300 and H200, arm64 for GB300 and GB200), the baseline serve command, the H200 preset (DP2 × TP4 attention, EP8 experts on Marlin, BF16 KV, DSpark), the B300 preset, checkpoint loading notes (only routed experts quantized; FP32 embedding and LM head), and the published rate of ~200 output tok/s/GPU at 100 tok/s/user (1K in / 1K out) with DSpark on two 4-GPU GB300 trays. Read Dec 2, 2026. SGLang, Ergo cookbook — validated minimum footprints per checkpoint (MXFP4: 4× GB300 or 8× Vera Rubin / B300 / B200 / GB200 or 2× DGX Station; MXFP8: 8× Blackwell class; BF16: 16×), weights per GPU (~74 GiB at TP8 MXFP4; ~137 GiB at TP8 MXFP8; ~147 GiB at TP4 GB300), the SM100+ requirement for the MXFP4/MXFP8 MoE kernels, FP8 KV sizing (~32 GiB per 1M-token sequence), DSpark and HiCache overlays, and the Trainium3 deployment section (trn3.48xlarge, TP128, greedy only). Read Dec 2, 2026. GPUJournal board snapshot, Dec 2, 2026 (87 offers, corroboration check) — every rental price in this guide: H200 RunPod Community $3.59/GPU/hr, B200 RunPod Community $5.98/GPU/hr, GB300 Verda $15.31/GPU/hr. None of the guide’s rows come from the snapshot’s carried exceptions (TensorDock, nafnaf). GPUJournal, Amazon Ergo release story (Dec 1, 2026) and model page — the launch record this guide’s first-hand measurements now extend (the catalogue’s per-precision “what it needs” figures are param-count estimates; the measured downloads above supersede them).",
+  "honestyTitle": "Honest negatives",
+  "honestyNote": "The token arbitrage does not close. This is the guide’s central finding, not a footnote: at the one published framework rate, a self-hosted node’s output costs more per token than Bedrock charges, and break-even needs about 2.8× that rate sustained around the clock. Anyone selling you an Ergo node “to save money on tokens” is working from a throughput figure that does not exist in public. There is no Hopper route in SGLang, and no H100 route anywhere. SGLang’s MXFP4/MXFP8 kernels require Blackwell-class silicon; its cookbook’s floor is 4× GB300 or 8× Blackwell. The H200 node in this guide is a vLLM-only route (its Marlin-based preset). H100 appears in no preset, topology or image architecture from either framework. vLLM support is a dedicated image, not a release. The recipe is explicit that the special amazon-fmr-ergo image stands “until Ergo support is in a vLLM release”. Expect the pinned-image friction that implies — and pin your model revision too, because the checkpoint repo was still changing the morning after launch. It always reasons. Amazon’s own card lists fixed reasoning effort as a limitation: simple tasks spend output tokens a non-reasoning model would not, and output tokens are the expensive side of every bill in this guide, Bedrock’s included (per-request thinking can be switched off through the chat template on SGLang; the default is on). Text only, and narrower than the frontier. No image or screenshot input in this release — a real limit for coding agents that work from designs or error screenshots — and Amazon itself flags weaker relative results outside coding and agentic work, and first-attempt accuracy that trails the strongest closed models. Bedrock is cross-Region only. There is no in-Region inference profile for Ergo-1.0. If your compliance posture needs prompts to stay inside one Region, Bedrock cannot offer it today — which, fairly, is one of the genuine arguments for the node. The fastest Bedrock mode has no price. Turbo on Trainium3SR (2,200 tok/s, Amazon’s figure) is limited preview, pricing to be announced. Do not build a budget on it. Day-two record. The model is two days old: one framework throughput figure, no third-party benchmarks, no batch rates, no failure reports at scale. Every number in this guide is sourced and dated, and the serving sections will need re-checking as the frameworks’ records mature.",
+  "exits": [
+    [
+      "Compare prices",
+      "#/board"
+    ],
+    [
+      "The release story — Amazon releases Ergo: a 1.1-trillion-parameter open-weight model built for coding agents",
+      "#/story/amazon-ergo-dec-1"
+    ],
+    [
+      "The model page for Amazon Ergo",
+      "#/model/amazon-ergo"
+    ]
+  ],
+  "related": [
+    "kimi-k3-1-pro-deploy-cost",
+    "deploy-hy4",
+    "deploy-sarvam-105b-1711"
+  ]
 }
 ];
 var FIND_RANKED = {
