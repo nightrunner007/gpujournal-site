@@ -7478,6 +7478,244 @@ var ARTICLES = [
     "deploy-hy4",
     "deploy-sarvam-105b-1711"
   ]
+},
+{
+  "slug": "deploy-qwen4-35b-a3b",
+  "hubSlug": "model-deployment",
+  "title": "Deploy Qwen4-35B-A3B on one GPU — the 35B name is not the download",
+  "excerpt": "Qwen4-35B-A3B is Alibaba’s first open Qwen4 model: a natively multimodal mixture-of-experts model with a 1-million-token context, Apache 2.0, and day-one support in vLLM and SGLang. It is also a model whose name undercounts its files by about 22 billion parameters. The “35B” is the main network. On top of it sit a roughly 20.5B-parameter per-layer n-gram embedding store and a roughly 2B multi-token-prediction module, and the safetensors headers count 56,823,261,843 parameters in total. That single fact decides every deployment question in this guide: the BF16 download is 113.65 GB, the FP8 download is 60.17 GB, and the route that makes this a one-GPU model is not full precision at all — it is a split placement, where the frameworks keep the n-gram store in host RAM and put only part of the model on the card. Priced honestly, the cheapest proven route is a consumer card: an RTX 5090 running the NVFP4 checkpoint under SGLang at $0.69 an hour. This guide measures the downloads, shows which card honestly fits which checkpoint, and prints the two places where the launch story’s sizing was wrong.",
+  "publishedDate": "2026-12-04",
+  "readMinutes": 20,
+  "cta": [
+    [
+      "Compare GPU prices across every provider",
+      "#/board"
+    ],
+    [
+      "The model page for Qwen4-35B-A3B",
+      "#/model/qwen4-35b-a3b"
+    ]
+  ],
+  "ctaClosing": true,
+  "tldr": [
+    {
+      "label": "RTX 5090 — the cheapest honest route (NVFP4, SGLang)",
+      "vram": "RunPod Community · RTX 5090",
+      "bestFit": "SGLang’s own RTX 5090 recipe: all routed experts on the GPU, only the FP8 PLE table in host RAM (about 25 GiB of host RAM needed). Measured peak in SGLang’s benchmark: about 27.7–29.6 GiB of VRAM. This is a consumer card serving the model — with a quantized checkpoint and a host-RAM crutch, both printed here rather than hidden. $0.77 per 1M output at SGLang’s published rate (see cost section). RunPod Community · RTX 5090 — $0.69/hr, $503.70/mo.",
+      "price": "$0.69/hr · $503.70/mo"
+    },
+    {
+      "label": "RTX PRO 6000 — everything on the card (NVFP4, SGLang)",
+      "vram": "RunPod Community · RTX PRO 6000",
+      "bestFit": "The roomy single-card route: the whole 43.66 GiB NVFP4 checkpoint resident, about 46.9 GiB peak VRAM in SGLang’s benchmark, and the fastest published single-request decode in the record. You pay roughly 2.4× the 5090’s rent for headroom and concurrency, not for cheaper tokens. $2.30 per 1M output at SGLang’s published rate. RunPod Community · RTX PRO 6000 — $1.69/hr, $1,233.70/mo.",
+      "price": "$1.69/hr · $1,233.70/mo"
+    },
+    {
+      "label": "H100 PCIe — the datacenter 80 GB route (FP8, vLLM)",
+      "vram": "RunPod Community · H100 PCIe",
+      "bestFit": "vLLM puts the FP8 checkpoint’s GPU-resident weights at 39.7 GB, with 20.5 GB of host RAM for the n-gram table. That leaves roughly 40 GB of an 80 GB card for KV cache and runtime — the only route in this guide with room for a genuinely long context on one card. No framework has published an H100 throughput for this model, so no $/1M figure is printed. RunPod Community · H100 PCIe — $1.99/hr, $1,452.70/mo.",
+      "price": "$1.99/hr · $1,452.70/mo"
+    },
+    {
+      "label": "H200 — full precision, one card (BF16)",
+      "vram": "RunPod Community · H200",
+      "bestFit": "Full precision is real, but the honest card is a 141 GB H200, not an 80 GB card. vLLM’s split placement (72.7 GB GPU-resident, 41 GB of host RAM for the n-gram table) is the only sense in which “BF16 on one 80 GB card” can be made to work, and neither framework names an 80 GB card for the BF16 checkpoint — vLLM names H200 and datacenter Blackwell, SGLang names H200 and above. See the verdict box below. No published rate — rental maths only. RunPod Community · H200 — $3.59/hr, $2,620.70/mo.",
+      "price": "$3.59/hr · $2,620.70/mo"
+    }
+  ],
+  "metricTitle": "The short answer",
+  "metricBody": "Rent the RTX 5090 route if cost is the question: the NVFP4 checkpoint under SGLang, experts on the card and the embedding table in host RAM, at RunPod Community $0.69 an hour, $503.70 a month (checked Dec 4, 2026), producing output at about $0.77 per million tokens on the one published benchmark rate. Rent the H100 PCIe FP8 route at $1.99 an hour if the question is context: it is the cheapest single card with tens of gigabytes left over for the KV cache that a long context actually eats. Rent the H200 at $3.59 an hour if the question is full precision. And do not plan any of it from the model’s name or from the launch week’s sizing summaries: the downloads below are the deployment, and two of the numbers circulating since launch — a roughly 70 GB BF16 fit and a roughly 22 GB 4-bit fit — are both undercounts this guide corrects from the repositories themselves. Monthly = hourly × 730, computed exactly. The $/1M figures exist only where a framework published a throughput for this model: SGLang’s NVFP4 benchmark (8K input / 1K output, one request at a time, MTP speculative decoding on) — the full conditions are printed in the cost section, and they flatter a single-request workload. No throughput figure exists for the FP8 or BF16 checkpoints on any hardware, so those rows carry rent only. Routes the frameworks do not name are not priced in this guide: no A100 route (its memory fits the FP8 resident set, but neither vLLM nor SGLang names Ampere for this model), and no RTX 4090 route (the 4-bit GGUF file alone is larger than its 24 GB — see the memory section).",
+  "datedTables": [
+    {
+      "heading": "The two proposal claims, judged",
+      "intro": "This guide was proposed on two sizing claims, and both were checked against the repositories before a word was priced.",
+      "cols": [
+        "The claim",
+        "The verdict"
+      ],
+      "rows": [
+        [
+          "“BF16 runs on one 80 GB card”",
+          "Only in a split sense, not as stated. The BF16 checkpoint is 113.65 GB of safetensors; nothing like all of it fits in 80 GB. vLLM’s recipe makes a one-card BF16 deployment possible by keeping the n-gram table in host RAM (41 GB of it) and 72.7 GB resident on the GPU — but vLLM names H200 and datacenter Blackwell as its hardware, and SGLang’s smallest named BF16 platform is also the H200. No framework validates BF16 on an 80 GB card, so this guide prices BF16 on the H200 and says so."
+        ],
+        [
+          "“Quantized builds fit a consumer card”",
+          "True, but not the build or the size usually quoted. The proven consumer route is SGLang’s NVFP4 recipe on a 32 GB RTX 5090, with the embedding table offloaded. The GGUF Q4_K_M file that launch coverage sized at about 21.9 GB measures"
+        ]
+      ]
+    },
+    {
+      "heading": "What you are actually downloading — the repositories’ model cards, configs and file listings, read Dec 4, 2026",
+      "intro": "From the repositories’ model cards, configs and file listings, read Dec 4, 2026 — sizes measured from the repositories’ own file lists through the Hugging Face API, and parameters taken from the safetensors header metadata, not quoted from the announcement:",
+      "cols": [
+        "The fact",
+        "The detail"
+      ],
+      "rows": [
+        [
+          "The count:",
+          "the BF16 repository’s 33 shards hold 56,823,261,843 parameters — 56.82 billion (56,823,261,808 in BF16, plus 35 integer tensors). The name decomposes, on the maker’s own figures, into about 35B of main network, about 20.5B of per-layer n-gram embedding (PLE) — a single table sitting in the second decoder layer, from which each token reads just 16 rows — and about 2B of multi-token-prediction (MTP) module. The three maker figures sum to roughly 57.5B against a counted 56.82B; the gap is rounding in the maker’s components, and the counted total is the one to size from."
+        ],
+        [
+          "Active parameters: the maker disagrees with itself.",
+          "The model card and QwenCloud say about 3B activated per token; the Hugging Face launch post, written with the Qwen Team, says about 3.8B active. The config supports the shape behind both (256 routed experts, 8 routed plus 1 shared per token, across 40 layers), but the two published figures differ by more than a quarter and neither is derived in public. This guide prints both and builds nothing on either: active parameters drive speed, not memory, and memory is what decides the card."
+        ],
+        [
+          "The downloads, measured:",
+          "BF16 (Qwen/Qwen4-35B-A3B) totals 113,646,722,552 bytes — 113.65 GB (105.84 GiB) of safetensors. FP8 (Qwen/Qwen4-35B-A3B-FP8) totals 60,165,780,266 bytes — 60.17 GB (56.03 GiB); its header metadata shows 53.50B parameters in FP8 and 3.33B kept in BF16, which is why FP8 is not simply half of BF16. NVFP4 (RadixArk/Qwen4-35B-A3B-NVFP4 — a third-party quantization of the official weights, and the checkpoint both SGLang recipes below are built on) totals 46,877,915,780 bytes — 46.88 GB (43.66 GiB)."
+        ],
+        [
+          "The GGUF builds, measured:",
+          "the official ggml-org repository holds Q2_K at 27.86 GB, Q4_K and Q4_K_M at 32.90 GB each, and Q8_0 at 49.00 GB — plus a separate 0.61 GB vision projector (mmproj) and separate MTP files (1.07 GB at Q4_0, 2.01 GB at Q8_0, 3.76 GB at BF16) that a full multimodal, speculative setup adds on top. Two discrepancies ride with these files: the launch post says the Hub ships a Q6_K build — no Q6_K file existed in the repository when read on Dec 4, 2026 (the repository was still being updated that day, last modified 13:45 UTC) — and the roughly 21.9 GB figure for Q4_K_M in circulation since launch matches none of the files in the repo; the measured file is half as large again."
+        ],
+        [
+          "Context and output:",
+          "1,048,576 tokens of native context (max_position_embeddings in the config). The architecture is why that is affordable: of the 40 layers, only every fourth is a full-attention layer (10 in total, 2 KV heads, head dim 256); the other 30 are Gated DeltaNet linear-attention layers with a fixed-size recurrent state. Generation defaults in the checkpoint: temperature 1.0, top_p 0.95, top_k 20, thinking on at reasoning_effort “high” by default, with “xhigh”, “low” and “off” available per request."
+        ],
+        [
+          "The job it does:",
+          "natively multimodal — text, image and video in, text out — aimed at long-horizon agentic and knowledge work. QwenCloud’s own page for the hosted twin lists the practical limits: 991K maximum input, 128K maximum output (983K / 256K in thinking mode)."
+        ],
+        [
+          "Licence: Apache License 2.0",
+          "a full LICENSE file ships in the repository. The full read is in the licence section below; the short version is that there is no catch."
+        ]
+      ]
+    },
+    {
+      "heading": "The memory maths: what fits where, and why the split placement is the story",
+      "intro": "Two different memory questions decide this model, and launch coverage mostly answered the wrong one. The first is the download: 105.84 GiB at BF16, 56.03 GiB at FP8, 43.66 GiB at NVFP4 — SGLang’s cookbook rounds these to 106 / 56 / 44 GiB, and the two records agree. The second is what has to sit on the GPU, and that is smaller, because the 20.5B-parameter n-gram table is looked up 16 rows at a time and both frameworks can keep it off the card:",
+      "cols": [
+        "The question",
+        "The maths"
+      ],
+      "rows": [
+        [
+          "GPU-resident weights (vLLM’s figures): 72.7 GB for BF16, 39.7 GB for FP8",
+          "with the n-gram table offloaded to host RAM by default, needing 41 GB of host RAM (BF16) or 20.5 GB (FP8) on top of runtime headroom. The host is part of the deployment: a cheap GPU instance with thin system RAM can fail this model where a smaller model would load."
+        ],
+        [
+          "BF16 on one 80 GB card: arithmetic yes, validation no.",
+          "72.7 GB resident leaves about 7 GB for KV cache and runtime on an 80 GB card — enough for short contexts only, and neither framework names an 80 GB card for BF16 (vLLM: H200 or datacenter Blackwell; SGLang: H200, B200, B300, GB300, RTX PRO 6000). This guide therefore prices BF16 on the 141 GB H200, where the same resident set leaves about 68 GB of working room. The claim as usually stated — BF16, one 80 GB card — is not a route either framework will sign."
+        ],
+        [
+          "FP8 on one 80 GB card: yes, and it is the long-context route.",
+          "39.7 GB resident leaves roughly 40 GB. The KV arithmetic below shows a full 1M-token context costs about 20 GiB in BF16 KV or about 5.6 GiB in the model’s native NVFP4 KV — so the FP8 card is the only single card in this guide that can hold the weights and a genuinely long context at once."
+        ],
+        [
+          "KV cache is small by design, and here is the arithmetic.",
+          "Only the 10 full-attention layers cache per token: 10 layers × 2 KV heads × 256 head dim × K and V × 2 bytes = 20 KiB per token in BF16. One full 1M-token sequence therefore costs about 20 GiB of KV (2.5 GiB at 128K context), and vLLM’s native NVFP4 KV cache, stated at about 3.6× smaller than BF16, brings the 1M figure to about 5.6 GiB. The 30 linear-attention layers carry a fixed-size state that does not grow with context, and the sparse-attention indexer adds a small FP8 cache of its own. Context is not this model’s memory problem; the embedding table was, and the frameworks solved that one by moving it."
+        ],
+        [
+          "NVFP4 on a 32 GB consumer card: yes, by SGLang’s own recipe.",
+          "All routed experts stay on the GPU; only the FP8 PLE table is offloaded (about 25 GiB of host RAM). SGLang’s measured peaks are about 27.7–29.6 GiB of VRAM depending on the speculative strategy, with its benchmark configuration capping the context at 32,768 tokens (16,384 under MTP). A 32 GB card serves this model — at capped context, with a well-fed host."
+        ],
+        [
+          "24 GB cards: no honest GPU-resident route.",
+          "The smallest official consumer-format download, GGUF Q2_K, is 27.86 GB; Q4_K_M is 32.90 GB before the 0.61 GB vision projector. llama.cpp can memory-map and offload parts of a GGUF to system RAM, and SGLang documents an experimental paged-experts recipe aimed at a 16 GB GPU with 64 GB of host RAM — explicitly unvalidated on physical hardware when read. Neither is a route this guide prices. A 24 GB card running Qwen4 through heavy offload is a local experiment, not a deployment."
+        ],
+        [
+          "48 GB cards (L40S class): memory yes, framework no.",
+          "The NVFP4 resident set would fit, but SGLang’s NVFP4 recipes are written for Blackwell-class silicon (the PRO 6000 and the 5090) and neither framework names the Ada-generation L40S for this model. Unpriced."
+        ]
+      ]
+    },
+    {
+      "heading": "Serving reality: two frameworks from day one, one dedicated image each, one third-party checkpoint",
+      "intro": "Qwen4’s serving record is complete on day one — both major engines document it by name, with per-hardware recipes — and it has one wrinkle worth knowing before you rent anything: the checkpoint that makes the consumer routes work, NVFP4, is not Qwen’s own repository. Proven below means the framework’s own documentation names this model, its checkpoints or its validated topologies.",
+      "cols": [
+        "Route",
+        "Status",
+        "What the record says"
+      ],
+      "rows": [
+        [
+          "vLLM",
+          "Proven — datacenter first",
+          "A dedicated recipe and a dedicated image, vllm/vllm-openai:qwen4. Its stated hardware: one NVIDIA GPU such as H200 or datacenter Blackwell (B200, B300, GB200, GB300), one AMD MI350X or MI355X, or Zhenwu PPUs; H100 and DGX Spark (GB10) fit the FP8 checkpoint. GPU-resident weights 39.7 GB (FP8) or 72.7 GB (BF16), n-gram table offloaded to host RAM by default (20.5 / 41 GB). Native NVFP4 KV cache (about 3.6× smaller than BF16), FP8 indexer cache, built-in MTP drafting 3 tokens, and --max-model-len auto, which takes the full 1M window when the KV cache allows and lowers it to fit otherwise. Its default configuration is an 8× B300 FP8 node — a reminder that the recipe’s centre of gravity is the datacenter, with the single-GPU fits stated in its prerequisites. The baseline single-GPU command, from the recipe: export VLLM_USE_RUST_FRONTEND=1 vllm serve Qwen/Qwen4-35B-A3B-FP8 \\ --trust-remote-code \\ --enable-prefix-caching \\ --tensor-parallel-size 1 \\ --max-model-len auto \\ --disable-flashinfer-autotune \\ --kv-cache-dtype nvfp4 \\ --attention-config.indexer_kv_dtype fp8 \\ --enable-auto-tool-choice \\ --tool-call-parser qwen4 \\ --reasoning-parser qwen4 \\ --speculative-config '{\"method\":\"mtp\",\"num_speculative_tokens\":3,\"index_share_for_mtp_iteration\":true}'"
+        ],
+        [
+          "SGLang",
+          "Proven — the widest hardware cover, including consumer cards",
+          "A full cookbook with a per-hardware, per-checkpoint, per-strategy command panel. Named platforms: NVIDIA H200, B200, B300, GB300; AMD MI350X / MI355X; Zhenwu M890 / 810E; DGX Spark; RTX PRO 6000; RTX 5090 — and an experimental 16 GB GPU recipe whose own page states validation on physical hardware is pending. The RTX 5090 recipes serve NVFP4 only (the page states plainly that BF16 and FP8 do not fit in 32 GB), experts on GPU, PLE offloaded. The PRO 6000 recipes keep everything on the GPU. Speculative options: the in-checkpoint MTP head (NEXTN), or a separate third-party DFlash2 draft. Its cookbook is also the source of the only published throughput figures for this model (cost section below)."
+        ],
+        [
+          "llama.cpp / GGUF",
+          "Proven as a local route — not priced here",
+          "Day-one support with the official ggml-org GGUF builds (Q2_K, Q4_K, Q4_K_M, Q8_0, measured above) and MTP speculative decoding (the launch post reports +22% generation speed from 3 draft tokens on an Apple M5, with the Q4 build — an Apple figure, not an NVIDIA one). This is the local and workstation route; no framework publishes a rental-card throughput for it, and its memory behaviour depends on how much of the file you offload, so this guide documents it and prices none of it."
+        ],
+        [
+          "QwenCloud (hosted)",
+          "Exists — price not verifiable first-hand",
+          "The maker’s own hosted route, model name qwen4-35b-a3b, with the limits quoted in the downloads section. QwenCloud’s model page, read first-hand on Dec 4, 2026, carries no price in the page as served; secondary reports of its pricing conflict (output at $0.36 per 1M on some, $0.48 per 1M on others, by region). Until the maker’s price can be read on the maker’s own page, this guide prints no hosted break-even — see the cost section for what can and cannot be concluded."
+        ]
+      ],
+      "after": "The vLLM command above is the recipe’s single-GPU FP8 configuration, read Dec 4, 2026. Note --trust-remote-code: the checkpoint ships its own tokenizer and processing code, and the frameworks require it — a supply-chain fact to weigh like any other, printed here because the command does not work without it. Pin your revision when you deploy: the GGUF repository was still being updated on release day."
+    },
+    {
+      "heading": "What a token costs: one published benchmark, and the hosted comparison that cannot yet be made",
+      "intro": "Exactly one framework throughput record exists for this model, and it belongs to SGLang’s NVFP4 benchmark: the same ten synthetic prompts (8,192 input tokens, 1,024 output tokens, one request at a time, MTP speculative decoding on), run on the two consumer-class cards. SGLang reports end-to-end output throughput — generated tokens divided by total elapsed time, prefill included — of 248.74 tok/s on the RTX 5090 (PLE in host RAM) and 204.17 tok/s on the RTX PRO 6000 (PLE on the GPU). Converted at this guide’s board rents, with the conditions attached:",
+      "cols": [
+        "The figure",
+        "The arithmetic"
+      ],
+      "rows": [
+        [
+          "RTX 5090 (RunPod Community, $0.69/hr):",
+          "248.74 tok/s × 3,600 = 895,464 output tokens an hour → $0.77 per 1M output tokens. Monthly rent $503.70 buys, at that rate run flat out, about 654M output tokens."
+        ],
+        [
+          "RTX PRO 6000 (RunPod Community, $1.69/hr):",
+          "204.17 tok/s × 3,600 = 735,012 output tokens an hour → $2.30 per 1M output tokens. The bigger card is the dearer token at concurrency one — its case is concurrency and headroom (SGLang’s separate Marlin figures reach 1,757.2 tok/s at concurrency 32 with the DFlash2 draft), not single-stream price."
+        ],
+        [
+          "What the benchmark is not:",
+          "it is a single-request, speculative-decoding, 8K-in / 1K-out synthetic operating point, and SGLang itself notes the synthetic prompts often produced repetitive output, which can flatter speculative acceptance. It is not a batch maximum, and no batch rate exists for this model on any hardware. Treat $0.77 as a measured point with its conditions printed, not a promise."
+        ],
+        [
+          "The hosted comparison, honestly fenced:",
+          "if the secondary reports of QwenCloud’s pricing are right — $0.06 per 1M input and $0.36 to $0.48 per 1M output, depending on region — then even the cheapest self-hosted token in this guide ($0.77) costs more than the hosted output rate, and self-hosting wins on custody, flat spend and the weights themselves, not on token price. But those hosted figures could not be verified on QwenCloud’s own page when read on Dec 4, 2026, and the two reported output rates disagree — so this guide states the conclusion conditionally and prints no hosted break-even table. The day the maker’s price is readable on the maker’s page, this section gets its second column."
+        ]
+      ],
+      "after": "So the cost verdict is the rental verdict: this model is cheap to run because its active compute is small and its memory problem has an offload answer — the cheapest proven home for it is a $0.69-an-hour consumer card. What you are buying with the dearer routes is specific: context headroom (FP8 on the H100), full precision (BF16 on the H200), or concurrency room (the PRO 6000). Name which one you need before you pay for it."
+    },
+    {
+      "heading": "The licence: Apache 2.0, the full text, no extra terms (read Dec 4, 2026)",
+      "cols": [
+        "The licence",
+        "What it says"
+      ],
+      "rows": [
+        [
+          "Apache License, Version 2.0",
+          "Verified on Dec 4, 2026: the BF16 and FP8 repositories declare license: apache-2.0 and ship the complete, unmodified Apache 2.0 text as a LICENSE file (11,544 bytes) — the standard grant of copyright and patent rights, redistribution conditions (keep the licence and notices, mark changes), and the usual no-warranty terms. No acceptable-use policy, revenue trigger, or field-of-use restriction rides along in the repository, and the model card adds none. The GGUF and NVFP4 repositories carry the same Apache 2.0 declaration as derivatives of the same weights. After a month of custom open-weight licences with sharp edges, this one is the plain article: use it, host it, fine-tune it, sell access to it — the licence does not ask. The obligations that remain are the ordinary ones: preserve the copyright and licence notices in copies, and remember that Apache’s patent grant terminates for a party that brings patent litigation over the work."
+        ]
+      ]
+    }
+  ],
+  "licenceTitle": "How we check",
+  "licenceBody": "Qwen Team, Qwen/Qwen4-35B-A3B model card, config.json, generation_config.json, LICENSE and file listing via the Hugging Face API (revision 849378c8db0d4537b7c6731738147378729d8920, last modified Dec 4, 2026 04:11 UTC) — architecture (40 layers, 3:1 Gated DeltaNet to sparse-attention pattern, 256 experts, 8 routed + 1 shared, vocab 248,320, max_position_embeddings 1,048,576), the maker’s decomposition (35B main, about 20B n-gram, about 2B MTP, “3B activated”), sampling defaults, and the licence. Weights measured from the API file listing: 113,646,722,552 bytes of safetensors across 33 shards; total parameters 56,823,261,843 per the safetensors header metadata (56,823,261,808 BF16 + 35 I64). Read Dec 4, 2026. Qwen Team, Qwen/Qwen4-35B-A3B-FP8 (revision 4d35041f) — 60,165,780,266 bytes of safetensors; header metadata 56,823,261,843 total parameters (53,498,019,840 in FP8 E4M3, 3,325,241,968 in BF16, 35 I64); quantization_config (block FP8, 128×128, lm_head and embedding among the modules not converted). ggml-org/Qwen4-35B-A3B-GGUF (revision 06c1bf24, last modified Dec 4, 2026 13:45 UTC) — Q2_K 27,864,673,920 bytes, Q4_K 32,897,838,496, Q4_K_M 32,897,838,496, Q8_0 49,003,965,856, mmproj-Q8_0 614,194,208, MTP files 1,069,870,752 (Q4_0) / 2,006,806,176 (Q8_0) / 3,763,560,128 (BF16); no Q6_K file present. RadixArk/Qwen4-35B-A3B-NVFP4 (revision 7d83fac3) — 46,877,915,780 bytes of safetensors, base model Qwen/Qwen4-35B-A3B, Apache 2.0. Read Dec 4, 2026. Hugging Face (with the Qwen Team), Welcome Qwen 4 launch post — the “about 3.8B active” figure, the PLE description (20.5B parameters, 16 rows read per token), the checkpoint list, the GGUF section naming Q4_K_M, Q6_K and Q8_0, and the llama.cpp MTP figure (+22% on an Apple M5, Q4 build). Read Dec 4, 2026. vLLM, Qwen4-35B-A3B recipe — the dedicated qwen4 image, the hardware prerequisites (H200 or datacenter Blackwell; H100 and DGX Spark fit the FP8 checkpoint; MI350X / MI355X and Zhenwu routes), GPU-resident weights (39.7 GB FP8, 72.7 GB BF16), host RAM for the n-gram table (20.5 GB FP8, 41 GB BF16, offloaded by default), the native NVFP4 KV cache at about 3.6× smaller than BF16, and the single-GPU FP8 serve command. Read Dec 4, 2026. SGLang, Qwen4-35B-A3B cookbook — checkpoint sizes including the PLE table (about 106 / 56 / 44 GiB for BF16 / FP8 / NVFP4), the named platforms, the RTX 5090 NVFP4 recipes (experts on GPU, PLE offloaded, about 25 GiB host RAM, about 27.9–29.6 GiB peak VRAM, context capped at 32,768 / 16,384 tokens), the RTX PRO 6000 NVFP4 recipes and Marlin figures (320.3 tok/s at concurrency 1, 1,757.2 tok/s at concurrency 32, NVFP4 + DFlash2), the NVFP4 benchmark table (RTX PRO 6000 204.17 tok/s end-to-end output with PLE on GPU, 199.75 with PLE in host RAM; RTX 5090 248.74 tok/s; 8,192 input / 1,024 output, concurrency 1, NEXTN 3/1/4), and the experimental 16 GB paged-experts recipe (validation on a physical GPU pending). Read Dec 4, 2026. QwenCloud, Qwen4-35B-A3B model page — the hosted model name, the “approximately 3 billion activated” statement, and the limits (1M context; 991K max input / 128K max output; 983K / 256K in thinking mode; 5,000,000 TPM). No price appears in the page as served when read Dec 4, 2026; the conflicting secondary reports of its pricing ($0.36 vs $0.48 per 1M output, by region) are recorded in the audit note and are not used in this guide’s tables. GPUJournal board snapshot, Dec 4, 2026 (87 offers, corroboration check) — every rental price in this guide: RTX 5090 RunPod Community $0.69/GPU/hr, RTX PRO 6000 RunPod Community $1.69/GPU/hr, H100 PCIe RunPod Community $1.99/GPU/hr, H200 RunPod Community $3.59/GPU/hr. None of the guide’s rows come from the snapshot’s carried exceptions (TensorDock, nafnaf). GPUJournal, Qwen4 release story (Dec 4, 2026) and model page — the launch record this guide’s first-hand measurements now correct in two places (the BF16 sizing and the Q4_K_M resident figure in the catalogue entry are the story-side estimates; the measured downloads above supersede them).",
+  "honestyTitle": "Honest negatives",
+  "honestyNote": "The name undercounts the model by about 22B parameters. “35B” is the main network; the files hold 56.82B. Anyone who sized a card from the name — 35B × 2 bytes ≈ 70 GB, “fits an 80 GB card” — under-bought by the size of the embedding table and the MTP module. That arithmetic is exactly how the launch week’s BF16 claim went wrong. Every one-GPU route in this guide is a split or a quantization. There is no configuration in which the whole model, at full precision, sits on one rental card smaller than an H200. The consumer routes work because a 20.5B-parameter table lives in host RAM — which makes host RAM, host bandwidth and the instance’s CPU side part of your deployment, and makes thin-host instances a trap. The NVFP4 checkpoint is a third-party repository. RadixArk’s quantization of Qwen’s weights is what SGLang’s consumer recipes are built on, and SGLang links it from its own cookbook — but it is not Qwen’s repo, its revision history is its own, and pinning it is on you. The maker’s active-parameter figure is two figures. About 3B on the model card and QwenCloud; about 3.8B in the launch post. A 27% spread on the number that predicts speed is not a rounding difference, and no public derivation settles it. The launch post’s Q6_K GGUF does not exist yet. Named in the Hugging Face launch post; absent from the ggml-org repository when read on Dec 4, 2026, which instead holds Q2_K and Q4_K builds the post does not mention. The repo was still changing that day — check the file list, not the post, before you script a download. It thinks by default, and thinking is output tokens. reasoning_effort defaults to “high”; the card itself warns that in multi-turn agentic work a lower effort can cost more overall through failures and retries. Budget output accordingly, on every route including the hosted one. Day-one record. One benchmark, on one checkpoint, on two cards, from one framework. No FP8 or BF16 throughput, no batch rates, no third-party benchmarks, and a serving stack that requires --trust-remote-code. Every number in this guide is sourced and dated, and the serving sections will need re-checking as the record matures.",
+  "exits": [
+    [
+      "Compare prices",
+      "#/board"
+    ],
+    [
+      "The release story — Qwen4 lands open",
+      "#/story/qwen4-35b-a3b-dec-4"
+    ],
+    [
+      "The model page for Qwen4-35B-A3B",
+      "#/model/qwen4-35b-a3b"
+    ]
+  ],
+  "related": [
+    "deploy-amazon-ergo",
+    "deploy-hy4",
+    "deploy-sarvam-105b-1711"
+  ]
 }
 ];
 var FIND_RANKED = {
