@@ -325,6 +325,7 @@
   <url><loc>https://gpujournal.ai/guide/deploy-sarvam-105b-1711</loc><lastmod>2026-11-25</lastmod></url>
   <url><loc>https://gpujournal.ai/guide/deploy-soma-1x-lite</loc><lastmod>2026-11-25</lastmod></url>
   <url><loc>https://gpujournal.ai/guide/deploy-amazon-ergo</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://gpujournal.ai/guide/deploy-qwen4-35b-a3b</loc><lastmod>2026-12-04</lastmod></url>
   <url><loc>https://gpujournal.ai/story/amd-mi450x-launch-nov-12</loc><lastmod>2026-11-12</lastmod></url>
   <url><loc>https://gpujournal.ai/story/inkling-2-small-weights-nov-12</loc><lastmod>2026-11-12</lastmod></url>
   <url><loc>https://gpujournal.ai/story/sglang-consortium-nov-12</loc><lastmod>2026-11-12</lastmod></url>
@@ -425,4 +426,22 @@
 <url><loc>https://gpujournal.ai/model/molmo-3-8b</loc><lastmod>2026-12-03</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
 <url><loc>https://gpujournal.ai/model/molmo-3-4b</loc><lastmod>2026-12-03</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
 <url><loc>https://gpujournal.ai/model/minimax-m4</loc><lastmod>2026-12-03</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://gpujournal.ai/story/sov-omni-1-mini-dec-3</loc><lastmod>2026-12-03</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://gpujournal.ai/model/sov-omni-1-mini</loc><lastmod>2026-12-03</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://gpujournal.ai/story/qwen4-35b-a3b-dec-4</loc></url>
+  <url><loc>https://gpujournal.ai/model/qwen4-35b-a3b</loc></url>
+  <url><loc>https://gpujournal.ai/story/medgemma-2-dec-3</loc></url>
+  <url><loc>https://gpujournal.ai/model/medgemma-2-26b</loc></url>
+  <url><loc>https://gpujournal.ai/model/medgemma-2-e4b</loc></url>
+  <url><loc>https://gpujournal.ai/story/nvidia-nim-tuning-dec-4</loc></url>
+  <url><loc>https://gpujournal.ai/story/minicpm5-15b-a2-5b-dec-3</loc></url>
+  <url><loc>https://gpujournal.ai/model/minicpm5-15b-a2-5b</loc></url>
+  <url><loc>https://gpujournal.ai/story/aws-ai-factories-dec-2</loc></url>
+<url><loc>https://gpujournal.ai/story/flung-8b-dec-4</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://gpujournal.ai/model/flung-8b</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://gpujournal.ai/story/intel-arc-pro-b65-super-dec-3</loc><lastmod>2026-12-03</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://gpujournal.ai/story/flux-3-1-image-dec-3</loc><lastmod>2026-12-03</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://gpujournal.ai/story/ash-multiverse-dec-4</loc></url>
+<url><loc>https://gpujournal.ai/model/ash-droid</loc></url>
+<url><loc>https://gpujournal.ai/model/ash-libero</loc></url>
 </urlset>
