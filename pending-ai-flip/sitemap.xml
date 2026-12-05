@@ -437,4 +437,8 @@
   <url><loc>https://gpujournal.ai/story/minicpm5-15b-a2-5b-dec-3</loc></url>
   <url><loc>https://gpujournal.ai/model/minicpm5-15b-a2-5b</loc></url>
   <url><loc>https://gpujournal.ai/story/aws-ai-factories-dec-2</loc></url>
+<url><loc>https://gpujournal.ai/story/flung-8b-dec-4</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://gpujournal.ai/model/flung-8b</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://gpujournal.ai/story/intel-arc-pro-b65-super-dec-3</loc><lastmod>2026-12-03</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://gpujournal.ai/story/flux-3-1-image-dec-3</loc><lastmod>2026-12-03</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
 </urlset>
