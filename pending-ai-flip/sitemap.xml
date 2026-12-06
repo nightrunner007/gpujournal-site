@@ -327,6 +327,7 @@
   <url><loc>https://gpujournal.ai/guide/deploy-amazon-ergo</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://gpujournal.ai/guide/deploy-qwen4-35b-a3b</loc><lastmod>2026-12-04</lastmod></url>
   <url><loc>https://gpujournal.ai/guide/deploy-ash-droid</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://gpujournal.ai/guide/cost-of-gpu-capital</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://gpujournal.ai/story/amd-mi450x-launch-nov-12</loc><lastmod>2026-11-12</lastmod></url>
   <url><loc>https://gpujournal.ai/story/inkling-2-small-weights-nov-12</loc><lastmod>2026-11-12</lastmod></url>
   <url><loc>https://gpujournal.ai/story/sglang-consortium-nov-12</loc><lastmod>2026-11-12</lastmod></url>
@@ -446,4 +447,5 @@
 <url><loc>https://gpujournal.ai/model/ash-droid</loc></url>
 <url><loc>https://gpujournal.ai/model/ash-libero</loc></url>
 <url><loc>https://gpujournal.ai/story/spacex-apollo-gpu-lease-dec-4</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://gpujournal.ai/story/baseten-series-g-dec-3</loc><lastmod>2026-12-03</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
 </urlset>
