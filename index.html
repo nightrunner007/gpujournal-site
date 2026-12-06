@@ -1420,6 +1420,17 @@ var WATCH = [
    exists (credited under the image on the story page); otherwise the
    site's own abstract panels. */
 var NEWS = [
+{slug:"moore-threads-s5000-20000-cluster-dec-6",art:"chip",img:"/assets/img/moore-threads-s5000-dec-6.jpg",credit:"Moore Threads via en.mthreads.com",
+  kicker:"Hardware \u00b7 Moore Threads",
+  title:"Moore Threads delivers 20,000 of its own GPUs for a single AI training cluster",
+  date:"Dec 6, 2026",dateShort:"Dec 6, 2026",
+  standfirst:"Moore Threads disclosed in a Shanghai Stock Exchange filing reported on Dec 6, 2026 that all 20,000 of its MTT S5000 accelerators ordered for one AI computing cluster have been delivered, installed in racks and powered on \u2014 the first single cluster of that size built on the Chinese maker's own GPUs. The picture is Moore Threads' own product image for the MTT S5000.",
+  facts:[
+   "What was disclosed, from Moore Threads' voluntary disclosure on the Shanghai Stock Exchange's STAR Market (announcement 2026-047), reported by Reuters and Bloomberg on Dec 6, 2026: the 20,000 MTT S5000 cards were ordered by one customer, which led the cluster build and bought through OEM and distribution channels; Moore Threads supplied the GPUs only. The cluster is intended primarily for large-model training, with inference also supported. The customer, the site and the contract value are not disclosed, and the filing is careful about what has actually been proven: delivery, racking and power-on are an intermediate stage, it reports no completed training run, throughput or utilisation figures, and it cautions that follow-on orders are not guaranteed. The filing does not date the final delivery itself \u2014 Dec 6, 2026 is the disclosure and reporting date.",
+   "The card, from Moore Threads' own product page, read first-hand by this desk: the MTT S5000 is built on the maker's PH100 chip and fourth-generation MUSA platform, with 80 GB of memory, 1.6 TB/s of memory bandwidth and up to 1,000 TFLOPS of FP8 compute on the maker's published specifications, and it is designed expressly for clusters of this scale \u2014 Moore Threads claims near-linear scaling to 10,000 GPUs and, in its own testing, model FLOPs utilisation above 60% training Llama 3 70B. Those performance figures are the maker's, not independently verified, and none of them yet describes this 20,000-card cluster in operation."
+  ],
+  meaning:"For renters and builders outside China, nothing here is rentable today \u2014 but the signal matters. A non-NVIDIA training GPU has now shipped into a single 20,000-card cluster, the largest deployment of its kind for China's domestic alternative, at exactly the moment export controls keep frontier NVIDIA supply out of that market. What it does not yet prove is the part that decides whether the silicon is real competition: that the cluster trains large models reliably and efficiently at that scale. Power-on is not a training result, and this desk will treat the first published training evidence \u2014 whoever publishes it \u2014 as the follow-up story. Moore Threads' next scheduled headline is already in the diary: its Lushan GPU reveal on Dec 29, 2026.",
+  exits:[["Compare GPU prices","#/board"],["All news","#/news"],["Price Watch","#/price-watch"]]},
 {slug:"baseten-series-g-dec-3",art:"chip",img:"/assets/img/baseten-series-g-dec-3.png",credit:"Baseten via baseten.co",
   kicker:"Inference \u00b7 Baseten",
   title:"Baseten raises $3 billion at a $30 billion valuation \u2014 inference money is still arriving by the billion",
