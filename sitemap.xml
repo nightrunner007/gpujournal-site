@@ -448,4 +448,8 @@
 <url><loc>https://gpujournal.ai/model/ash-libero</loc></url>
 <url><loc>https://gpujournal.ai/story/spacex-apollo-gpu-lease-dec-4</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
 <url><loc>https://gpujournal.ai/story/moore-threads-s5000-20000-cluster-dec-6</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url><url><loc>https://gpujournal.ai/story/baseten-series-g-dec-3</loc><lastmod>2026-12-03</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://gpujournal.ai/story/cohere-transcribe-2-dec-7</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://gpujournal.ai/story/verda-blackwell-10pct-dec-7</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://gpujournal.ai/model/cohere-transcribe-2</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://gpujournal.ai/model/cohere-transcribe-2-nano</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
 </urlset>
