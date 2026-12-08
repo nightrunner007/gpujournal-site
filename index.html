@@ -8839,6 +8839,304 @@ var ARTICLES = [
     "deploy-amazon-ergo",
     "deploy-ash-droid"
   ]
+},
+{
+  "slug": "disaggregated-inference-priced",
+  "hubSlug": "inference-optimization",
+  "title": "Disaggregated inference, priced: what splitting prefill from decode actually costs",
+  "excerpt": "Every LLM request runs in two phases that want opposite hardware: prefill, which reads the whole prompt at once and is bound by raw compute, and decode, which writes one token at a time and is bound by memory bandwidth. Disaggregated serving puts the two phases on separate GPU pools and ships the KV cache between them. The architecture is described everywhere; what it does to your bill is described almost nowhere. So this guide prices it, from the one controlled comparison a maker publishes: NVIDIA’s own Dynamo recipe for DeepSeek-V4.1-Flash, which measured aggregated and disaggregated serving on the same eight GPUs. The answer is narrower than the launch headlines. On that workload — an extreme one, 64,000 input tokens against 400 output — the split produced 10 to 21% more output tokens per GPU, which at our board’s cheapest prices is worth 9 to 17% off the cost per million output tokens. And on the most widely used open-source route, vLLM’s own documentation states in plain words that its disaggregated prefill does not improve throughput at all. The split is a real tool with a specific job. This guide’s job is to show you the job’s price.",
+  "publishedDate": "2026-12-08",
+  "readMinutes": 19,
+  "cta": [
+    [
+      "Compare GPU prices across every provider",
+      "#/board"
+    ],
+    [
+      "Serverless GPU inference compared — the other way to stop paying for idle GPUs",
+      "#/guide/serverless-gpu-inference"
+    ]
+  ],
+  "ctaClosing": true,
+  "tldr": [
+    {
+      "label": "Small model (up to ~14B) on one card — no split, one card",
+      "vram": "RunPod Community · RTX 4090",
+      "bestFit": "No. There is nothing to split across, and vLLM’s docs state its disaggregated prefill does not improve throughput — it is a latency-tuning tool for multi-instance serving. Chat, internal tools, one RTX 4090 or L40S.",
+      "price": "$0.34/hr · $248.20/mo"
+    },
+    {
+      "label": "Mid-size model (30–70B) on one 8-GPU node — split only for latency, not for cost",
+      "vram": "RunPod Community · H200",
+      "bestFit": "Only for latency, not for cost. A split inside one node costs the same per hour as aggregated on the same node; no maker publishes a throughput figure for this model class, so no per-token saving can honestly be printed. Mixed chat traffic, ordinary prompt lengths.",
+      "price": "$28.72/hr · $20,965.60/mo"
+    },
+    {
+      "label": "Large MoE, long-context, agentic traffic — the measured split, 4 prefill + 4 decode",
+      "vram": "RunPod Community · B200 — Oracle OCI · GB200",
+      "bestFit": "Yes — this is the measured case. At NVIDIA’s published operating points the split yields 10–21% more output tokens per GPU, worth 9–17% off the per-token cost at board prices. Tail latency gets worse; read the evidence section before believing the saving is free. Prompts in the tens of thousands of tokens, high concurrency — the shape NVIDIA measured.",
+      "price": "$47.84/hr (B200) · $128.00/hr (GB200)"
+    },
+    {
+      "label": "Decode-heavy scale-out — pools sized independently",
+      "vram": "RunPod Community · B200",
+      "bestFit": "Priced per hour only. Independent pool ratios are the split’s structural advantage, but no maker publishes throughput for a renter-shaped ratio, so this guide prints the hourly cost and no per-token figure. 16× B200, RunPod Community — the same 16 GPUs cost the same aggregated; only the shape changes.",
+      "price": "$95.68/hr · $69,846.40/mo"
+    },
+    {
+      "label": "Short prompts, low concurrency, spiky traffic — no split",
+      "vram": "RunPod Community · RTX 4090",
+      "bestFit": "No. Prefill is a small share of the work, the KV transfer is a fixed tax on every request, and two half-used pools idle where one aggregated worker would not. NVIDIA’s own recipes switch the split off below a 2,048-token effective input.",
+      "price": "From $0.34/hr"
+    }
+  ],
+  "metricTitle": "The short answer",
+  "metricBody": "Disaggregated serving pays when three things are true at once: the model is large enough that you are already serving it from a pool of GPUs, the traffic is prefill-heavy (long prompts, agentic loops, retrieval contexts in the tens of thousands of tokens), and the GPUs are joined by NVLink inside a node or InfiniBand-class fabric between nodes, because the split’s price of admission is moving every request’s KV cache across that fabric. In the one like-for-like measurement a maker publishes — NVIDIA’s Dynamo recipe for DeepSeek-V4.1-Flash, 64K input and 400 output tokens, eight GPUs either way — the split raised output throughput per GPU by 9.8% on B200, 13.9% on H200 and 21.2% on GB200. Converted at the cheapest verified prices on our board, that is $1.53 instead of $1.68 per million output tokens on B200, $2.77 instead of $3.16 on H200, and $3.85 instead of $4.66 on GB200. Everywhere else, the honest price of the split is the same hourly rate as not splitting, plus complexity: vLLM labels its disaggregated prefill experimental and states it does not improve throughput, TensorRT-LLM labels its disaggregated serving beta, and the tail-latency figures in NVIDIA’s own table get dramatically worse at the split’s operating points. If your problem is cost per token on ordinary chat traffic, the split is not where the money is. If your problem is a long-context workload stalling behind its own prefills, it might be — and now you know what the improvement is worth in dollars.",
+  "datedTables": [
+    {
+      "heading": "The proposal claims, judged",
+      "intro": "This guide was proposed on three claims, and all three were checked against the makers’ own documentation before a word was priced.",
+      "cols": [
+        "The claim",
+        "The verdict"
+      ],
+      "rows": [
+        [
+          "“Serving stacks keep splitting prefill and decode onto separate GPUs”",
+          "True, and documented in all four major stacks, but the maturity spread is the story: NVIDIA Dynamo reached 1.0 and “production-grade” in NVIDIA’s own Mar 16, 2026 release; TensorRT-LLM’s disaggregated serving is labelled beta in its own documentation; vLLM’s is labelled experimental; SGLang’s is documented in its main docs with a shipped router and a list of constraints."
+        ],
+        [
+          "“Nobody prices the split for renters”",
+          "True as far as this desk could find: the makers publish throughput and latency, never cost; the pricing in this guide is our arithmetic on their published figures and our board’s prices, and it is labelled as such wherever it appears."
+        ],
+        [
+          "The implied claim, “the split saves money”",
+          "Only in the measured corner. The measured saving is 9–17% per output token on one extremely prefill-heavy workload, bought with worse tail latency. On vLLM’s disaggregated prefill — the route most self-hosters would actually take — the documentation’s own words are that it “DOES NOT improve throughput”: there, the split buys independent control of time-to-first-token and inter-token latency, and anyone selling it to you as a cost saving is selling something its maker does not claim."
+        ]
+      ]
+    },
+    {
+      "heading": "What the split is, and who actually ships it",
+      "intro": "In aggregated serving — the default everywhere — each GPU worker runs both phases of every request it touches. The phases interfere: a long prefill arriving mid-decode stalls the tokens already streaming, which is why tail inter-token latency jumps around under mixed traffic, and the two phases want different parallelism and batching choices that a single worker has to compromise between. Disaggregated serving runs the phases in separate worker pools. A request is prefilled on a prefill worker; the resulting KV cache — the stored key/value tensors for every prompt token, the thing decode attends over — is transferred to a decode worker, which generates the output tokens from it. Each pool can then be sized, parallelised and scaled for its own phase. The transfer is not a detail: it happens once per request, it moves megabytes to gigabytes depending on prompt length and model width, and it sits on the critical path before the first output token can be produced by the decode side. Every stack below implements that same shape; what differs is how finished each one says it is.",
+      "cols": [
+        "Stack",
+        "Status, in the maker’s own words",
+        "How the KV cache moves",
+        "What the maker says it is for"
+      ],
+      "rows": [
+        [
+          "NVIDIA Dynamo (orchestrates vLLM, SGLang or TensorRT-LLM workers)",
+          "Production. Dynamo 1.0 was announced Mar 16, 2026 as “production-grade, open source” software; NVIDIA’s technical blog calls it “the framework’s maturity and production readiness”. The recipe this guide prices from is in Dynamo’s current documentation.",
+          "NIXL over UCX — within one NVLink clique on GB200, over InfiniBand between nodes on B200 and H200 in the published recipes. A KV-aware router and optional conditional disaggregation (short inputs skip the split) sit on top.",
+          "Datacenter-scale distributed inference: disaggregated serving plus GPU planning and KV-aware routing across multi-node fleets."
+        ],
+        [
+          "vLLM",
+          "Experimental. The documentation page is titled “Disaggregated Prefilling (experimental)” and opens: “This feature is experimental and subject to change.”",
+          "Nine documented KV connectors, including NIXL (NixlConnector), Mooncake, and LMCache over NIXL; the production-grade transfer is explicitly delegated to third-party connectors.",
+          "“Tuning TTFT and ITL separately” and “controlling tail ITL” — and, in the docs’ own capitalised note, not throughput: “Disaggregated prefill DOES NOT improve throughput.” Chunked prefill is offered in the same docs as the alternative way to control tail ITL."
+        ],
+        [
+          "SGLang",
+          "Documented, with constraints. “PD Disaggregation” is a main documentation page with a production router (the Model Gateway, formerly sgl-router); the same page lists what the current implementation requires and does not support (for example, an attention context-parallel size of one in the initial decode-allocation implementation).",
+          "Transfer engine selected by flag: Mooncake (default, RDMA; a TCP variant exists), NIXL, MoRI, or Ascend backends; AWS EFA is documented as a supported fabric.",
+          "Separating the stages so each gets “tailored optimizations”, with the router distributing requests across prefill and decode instances for load balancing and fault tolerance at scale."
+        ],
+        [
+          "TensorRT-LLM",
+          "Beta. The documentation page is titled “Disaggregated Serving (Beta)” and warns: “This feature is currently in beta, and the related APIs are subjected to change in future versions.”",
+          "A dedicated KV cache exchange module over MPI, UCX or NIXL, “utiliz[ing] RDMA / NVLink”; UCX and NIXL are the recommended backends. Usable through trtllm-serve directly or under Dynamo.",
+          "Decoupling the context (prefill) and generation (decode) phases “allowing each to run on separate GPU pools and using different parallelism strategies”."
+        ]
+      ],
+      "after": "Two further names a renter will meet: Mooncake (the transfer engine SGLang uses by default, from the Moonshot ecosystem) and NIXL (NVIDIA’s inference transfer library, now adopted by vLLM, SGLang, TensorRT-LLM and llm-d alike, per NVIDIA’s Dynamo 1.0 blog). They are plumbing, not serving stacks — but the plumbing is what your fabric has to satisfy, which is why the fabric section below is written around them."
+    },
+    {
+      "heading": "The published evidence — one controlled comparison, read carefully",
+      "intro": "Almost every number attached to disaggregated serving in marketing material compares a full new stack against an old baseline on different hardware, which prices nothing. The exception this guide found is in NVIDIA’s Dynamo documentation: a recipe page for DeepSeek-V4.1-Flash that publishes measured performance for aggregated and disaggregated serving on the same eight GPUs, the same model, the same framework (vLLM, orchestrated by Dynamo), and the same workload — an agentic one: 64,000 input tokens, 400 output tokens, output throughput including reasoning tokens. Both configurations use expert parallelism, expert load balancing and DSpark speculative decoding; the disaggregated rows additionally enable conditional disaggregation (short inputs stay aggregated). The full table, exactly as NVIDIA publishes it:",
+      "cols": [
+        "GPUs (8)",
+        "Layout",
+        "Concurrency",
+        "Output tok/s per GPU",
+        "User output tok/s (P50)",
+        "TTFT P50",
+        "TTFT P90"
+      ],
+      "rows": [
+        [
+          "B200",
+          "Aggregated (2 workers, TP4 each)",
+          "168",
+          "990.57",
+          "54.69",
+          "178.66 ms",
+          "3,068.28 ms"
+        ],
+        [
+          "B200",
+          "Disaggregated (1 prefill TP4 + 1 decode TP4)",
+          "184",
+          "1,087.71",
+          "82.12",
+          "135.12 ms",
+          "90,076.83 ms"
+        ],
+        [
+          "GB200",
+          "Aggregated (2 workers, TP4 each)",
+          "168",
+          "953.08",
+          "51.83",
+          "286.75 ms",
+          "3,524.82 ms"
+        ],
+        [
+          "GB200",
+          "Disaggregated (1 prefill TP4 + 1 decode TP4)",
+          "168",
+          "1,154.87",
+          "80.85",
+          "169.02 ms",
+          "57,116.54 ms"
+        ],
+        [
+          "H200",
+          "Aggregated (2 workers, TP4 each)",
+          "56",
+          "315.45",
+          "50.63",
+          "153.68 ms",
+          "3,453.68 ms"
+        ],
+        [
+          "H200",
+          "Disaggregated (1 prefill TP4 + 1 decode TP4)",
+          "64",
+          "359.41",
+          "50.63",
+          "177.59 ms",
+          "35,043.23 ms"
+        ]
+      ],
+      "after": "Source: NVIDIA Dynamo documentation, DeepSeek-V4.1-Flash recipe, “Measured Performance” (page updated Nov 4, 2026; read first-hand Dec 7, 2026). NVIDIA’s own summary of the GB200 rows: disaggregated serving “delivers 21% more output tok/s/GPU and 56% more p50 user tok/s. TTFT p90 rises from 3.52 s to 57.12 s.” Both halves of that sentence are in the table, and both halves matter. Read the table the way an auditor would. The throughput gain is real but modest: +9.8% (B200), +13.9% (H200), +21.2% (GB200) in output tokens per GPU — not a multiple. The comparison is not perfectly controlled: NVIDIA selected each configuration’s operating point, and the concurrency differs between rows (184 vs 168 on B200, 64 vs 56 on H200), so part of the gain is “the split lets the system run more concurrent requests”, which is a real effect but a different one from “the same requests run faster”. The median user experience improved — P50 user output rate up by half on B200 and GB200, P50 time-to-first-token slightly better on both — while the tail fell off a cliff: P90 TTFT of 90 seconds on B200 and 57 seconds on GB200 against ~3.5 seconds aggregated. At the chosen operating points the disaggregated prefill pool is being run hot enough that one request in ten waits most of a minute for its first token. A deployment with a latency SLO would have to back the concurrency off, and some of the throughput gain would go with it. And the workload is the most flattering shape the split will ever see: 160 input tokens for every output token. Agentic and retrieval workloads really do look like that; chat workloads, at more like 3:1 to 10:1, do not, and no maker publishes this comparison for a chat-shaped workload — so no figure for one is printed in this guide. Two other maker-published figures deserve printing with their labels on. NVIDIA’s Dynamo 1.0 blog states that Dynamo “can boost the number of requests served by up to 7x on NVIDIA Blackwell, as demonstrated in the recent SemiAnalysis InferenceX benchmark” — its own figure caption adds the conditions the headline drops: the 7x comes from disaggregated serving combined with wide expert parallelism, on GB200 NVL72, serving DeepSeek R1-0528 in FP4 at 1,000 input / 1,000 output tokens and ~50 tokens per second per user, in a third-party benchmark (SemiAnalysis InferenceX, updated Mar 3, 2026) that NVIDIA cites. It is a whole-stack, whole-rack result, not a measurement of the split alone, and this guide does not price from it. And Mooncake’s own SGLang integration documentation reports that PD disaggregation with its transfer engine achieves “~30% lower ITL while maintaining comparable throughput” — a latency claim, notably not a throughput claim, which agrees with what vLLM’s docs say the split is for."
+    },
+    {
+      "heading": "The costed comparison — the split, priced per million output tokens",
+      "intro": "Method. NVIDIA publishes output throughput per GPU for both layouts. A GPU-hour at that rate produces (tok/s per GPU × 3,600) output tokens. Dividing the GPU’s hourly rental price by that figure gives the cost per output token; multiplying by a million gives the table. The rental prices are the cheapest verified on-demand offers in our Dec 7, 2026 board snapshot for each card — B200 at RunPod Community, H200 at RunPod Community, GB200 at Oracle OCI. The arithmetic assumes you can rent these GPUs at those per-GPU prices and reproduce NVIDIA’s measured per-GPU throughput; the measured setups ran on RDMA/NVLink fabrics that the cheapest per-GPU rentals do not necessarily provide, which is exactly what the fabric section below is about. Treat the figures as “the value of NVIDIA’s measured gain at board prices”, not as a quote for a deployment you can buy off the shelf today.",
+      "cols": [
+        "Setup (8 GPUs, DeepSeek-V4.1-Flash, 64K in / 400 out)",
+        "Rent",
+        "Aggregated cost per 1M output tokens",
+        "Disaggregated cost per 1M output tokens",
+        "The saving"
+      ],
+      "rows": [
+        [
+          "8× B200 RunPod Community, $5.98/GPU/hr",
+          "$47.84/hr $34,923.20/mo",
+          "$1.68 (990.57 tok/s/GPU)",
+          "$1.53 (1,087.71 tok/s/GPU)",
+          "−8.9% about $0.15 per 1M"
+        ],
+        [
+          "8× H200 RunPod Community, $3.59/GPU/hr",
+          "$28.72/hr $20,965.60/mo",
+          "$3.16 (315.45 tok/s/GPU)",
+          "$2.77 (359.41 tok/s/GPU)",
+          "−12.2% about $0.39 per 1M"
+        ],
+        [
+          "8× GB200 Oracle OCI, $16.00/GPU/hr",
+          "$128.00/hr $93,440.00/mo",
+          "$4.66 (953.08 tok/s/GPU)",
+          "$3.85 (1,154.87 tok/s/GPU)",
+          "−17.5% about $0.81 per 1M"
+        ]
+      ],
+      "after": "Worked example, B200 aggregated: 990.57 output tok/s per GPU × 3,600 s = 3,566,052 output tokens per GPU-hour; $5.98 ÷ 3.566052M = $1.68 per million. Disaggregated: 1,087.71 × 3,600 = 3,915,756; $5.98 ÷ 3.915756M = $1.53. The hourly rent is identical in both layouts — eight GPUs are eight GPUs — so the entire saving is the throughput gain, and the entire risk is whether your workload and fabric reproduce it. At a billion output tokens a month, the B200 saving is about $150, the GB200 saving about $810 — real money at fleet scale, and a rounding error next to the cost of staffing the complexity at single-node scale. Beyond the measured 1:1 layout, the split’s other economic lever is the pool ratio: aggregated serving scales prefill and decode in lockstep, so a decode-heavy workload forces you to rent prefill capacity you cannot use, and a prefill-heavy one strands decode. A split fleet can run, say, 4 prefill and 12 decode GPUs. The hourly arithmetic is trivial — 16× B200 at RunPod Community is $95.68/hr ($69,846.40/mo) in either shape — but no maker publishes throughput for a renter-shaped ratio on a named workload, so this guide prints no per-token figure for it and will not invent one. The honest statement is structural: the ratio lever only has value when your traffic’s prefill:decode balance is far from 1:1 and stable enough to size pools against; a workload whose shape swings by the hour strands one pool or the other just as aggregated serving does, which is why Dynamo’s planner exists to resize pools dynamically — and why “we split, therefore we saved” is a claim to audit, not to repeat. How to read this table: hourly prices are the cheapest verified on-demand offers in our Dec 7, 2026 board snapshot for each card, and monthly = hourly × 730 exactly. The per-token figures for the one measured case are computed in the evidence section from NVIDIA’s published output throughput per GPU — they are the only per-token figures in this guide, and they carry their workload’s conditions with them."
+    },
+    {
+      "heading": "The fabric is the real price of admission — which rentals can honestly run a split",
+      "intro": "Aggregated serving needs no network between its phases; they share a GPU. The split replaces that free internal handoff with a network transfer of the full KV cache for every request, before decode can start. What the makers’ documentation says that transfer needs:",
+      "cols": [
+        "The route",
+        "What the docs require",
+        "Which rentals qualify, honestly"
+      ],
+      "rows": [
+        [
+          "Inside one node Prefill and decode on different GPUs of the same machine",
+          "vLLM’s and SGLang’s documented examples both run prefill and decode instances on separate GPUs of one host, with the KV moving over the node’s internal interconnect (NVLink where the node has it). Dynamo’s GB200 recipe keeps both workers inside one NVLink clique. This is the lowest-friction split there is.",
+          "Any genuine multi-GPU node rental: an 8× H200 or 8× B200 node from a node provider (for example CoreWeave’s 8-GPU nodes, $65.12/hr for H200 and $115.04/hr for B200 on our Dec 7 board) or an 8-GPU hyperscaler VM. Per-GPU community pods qualify only when the GPUs you rent are actually in one node — a listing priced per GPU does not promise that."
+        ],
+        [
+          "Across nodes Prefill pool and decode pool on separate machines",
+          "Dynamo’s B200 and H200 recipes move KV with NIXL/UCX over InfiniBand, and the H200 recipe is explicit about the plumbing: prefill and decode workers on separate RDMA-capable nodes, four rdma/ib devices requested per worker, SR-IOV network device plugin configured. TensorRT-LLM’s KV exchange likewise runs over RDMA/NVLink backends. SGLang documents RDMA (Mooncake/NIXL) and AWS EFA.",
+          "Providers whose multi-node fabric is InfiniBand/RoCE-class or EFA — in practice the node-and-cluster providers and the hyperscalers, not per-GPU spot rentals. Our board prices nodes, not fabrics: before costing a multi-node split at any provider, the fabric question has to be answered from the provider’s own instance documentation, because the board’s price alone does not settle it."
+        ],
+        [
+          "Over plain TCP/Ethernet",
+          "A fallback exists — Mooncake has a TCP transport, and Dynamo’s generic SGLang manifest forces Mooncake TCP (MC_FORCE_TCP=1) — but no maker publishes a throughput figure for a split running over TCP, and Dynamo’s own recipe page warns that a disaggregated SGLang split whose KV transfer fails can return HTTP 200 with an empty answer: the failure mode is silent wrongness, not an error.",
+          "Fine for a functional test on any two rentals. Not a route this guide will price: with no published throughput, there is no honest per-token figure, and a transfer tax paid on every request over a slow fabric can eat the entire measured gain."
+        ]
+      ],
+      "after": "The KV size being moved is worth one line of arithmetic. The cache scales with prompt length, layer count and KV width; for the measured workload — 64,000-token prompts — it is the dominant per-request data movement in the system, which is why the recipes reach for InfiniBand and NVLink rather than treating the network as an afterthought. DeepSeek-V4.1-Flash’s MLA-style compressed KV (the recipe serves it in an FP8/MXFP4 sparse-indexer format) is precisely the kind of model design that makes the transfer cheaper; a dense model with full-width KV at the same prompt length moves far more data per request, and no maker publishes the split’s numbers for one at this scale."
+    },
+    {
+      "heading": "Every assumption in one place",
+      "cols": [
+        "#",
+        "The assumption"
+      ],
+      "rows": [
+        [
+          "(1)",
+          "The per-token figures use NVIDIA’s published “system output tok/s/GPU” for the DeepSeek-V4.1-Flash agentic workload (64K input, 400 output, reasoning tokens included in output), at the concurrency NVIDIA selected for each row; they are not re-measured by this desk and are not a same-concurrency controlled comparison."
+        ],
+        [
+          "(2)",
+          "Rental prices are per-GPU on-demand rates from our Dec 7, 2026 snapshot (B200 $5.98 RunPod Community; H200 $3.59 RunPod Community; GB200 $16.00 Oracle OCI), applied uniformly to all eight GPUs; monthly = hourly × 730."
+        ],
+        [
+          "(3)",
+          "The conversion assumes the renter reproduces NVIDIA’s measured per-GPU throughput, which required the recipes’ fabrics (NVLink clique or InfiniBand) and configurations (expert parallelism, EPLB, DSpark speculative decoding in both layouts; conditional disaggregation in the split rows)."
+        ],
+        [
+          "(4)",
+          "No figure in this guide prices a workload other than the one measured: not chat-shaped traffic, not dense models, not pool ratios other than the published 4+4, not TCP transport. Where the record does not support a number, the guide prints the hourly rent and says so."
+        ],
+        [
+          "(5)",
+          "“Cheapest verified” means the lowest on-demand offer for that card in the snapshot; TensorDock’s carried H100 figure was not used anywhere in this guide because it was not re-verified in the Dec 7 check."
+        ]
+      ]
+    }
+  ],
+  "licenceTitle": "How we check",
+  "licenceBody": "NVIDIA, Dynamo documentation — DeepSeek-V4.1-Flash recipe (docs.nvidia.com, page updated Nov 4, 2026): the aggregated vs disaggregated layouts, prerequisites (RDMA-capable nodes, rdma/ib devices, NVLink clique placement), the full Measured Performance table, the configuration table (KV transfer: NIXL/UCX over InfiniBand; conditional disaggregation isl_bounding with 2,048-token effective-input threshold), the GB200 summary sentence, and the warning that disaggregated SGLang can return HTTP 200 with empty content when KV transfer fails. Read first-hand Dec 7, 2026. NVIDIA, “How NVIDIA Dynamo 1.0 Powers Multi-Node Inference at Production Scale”, NVIDIA Technical Blog, Mar 2026 (developer.nvidia.com): Dynamo 1.0 as production-grade; “up to 7x” requests served on Blackwell “as demonstrated in the recent SemiAnalysis InferenceX benchmark”, with the figure caption’s conditions (disaggregated serving combined with wide expert parallelism, GB200 NVL72, DeepSeek R1-0528 FP4, 1k/1k, ~50 tok/s/user; InferenceX updated Mar 3, 2026); NIXL adoption by vLLM, SGLang, TensorRT-LLM and llm-d. Read first-hand Dec 7, 2026. NVIDIA, “NVIDIA Enters Production With Dynamo, the Broadly Adopted Inference Operating System for AI Factories”, press release via GlobeNewswire / NVIDIA Newsroom, Mar 16, 2026: Dynamo 1.0 announced as “a production-grade, open source foundation for inference at scale”. Read first-hand Dec 7, 2026. vLLM, “Disaggregated Prefilling (experimental)”, vLLM documentation (docs.vllm.ai): the experimental status; the two stated purposes (separate TTFT/ITL tuning, tail-ITL control); the note “Disaggregated prefill DOES NOT improve throughput”; chunked prefill as the alternative; the nine KV connectors and the reliance on third-party connectors for production use. Read first-hand Dec 7, 2026. SGLang, “PD Disaggregation”, SGLang documentation (docs.sglang.io): the --disaggregation-mode design, transfer backends (Mooncake default, mooncake_tcp, NIXL, MoRI, Ascend), the router/Model Gateway, AWS EFA support, and the documented implementation constraints. Read first-hand Dec 7, 2026. Mooncake, SGLang integration documentation (Mooncake repository, github.com): disaggregated serving over RDMA via the Mooncake Transfer Engine, and the reported “~30% lower ITL while maintaining comparable throughput”. Read first-hand Dec 7, 2026. TensorRT-LLM, “Disaggregated Serving (Beta)”, TensorRT-LLM documentation (nvidia.github.io/TensorRT-LLM): the beta status and API-change warning; the KV cache exchange module over MPI/UCX/NIXL utilising RDMA/NVLink; UCX and NIXL recommended. Read first-hand Dec 7, 2026. GPUJournal board snapshot, Dec 7, 2026 (87 offers, corroboration): B200 $5.98/hr and H200 $3.59/hr (RunPod Community), GB200 $16.00/hr (Oracle OCI), RTX 4090 $0.34/hr (RunPod Community), 8× H200 node $65.12/hr and 8× B200 node $115.04/hr (CoreWeave) — the prices used throughout. Monthly = hourly × 730. Neighbouring guides on this site: Serverless GPU inference compared (renting seconds vs instances) and the Inference Optimization hub’s metrics guide — this guide covers serving topology, which neither does. What could not be verified first-hand today, and is therefore not used anywhere above: any maker-published disaggregated-vs-aggregated throughput comparison for a chat-shaped workload, a dense (non-MoE) model, a pool ratio other than the published 4 prefill + 4 decode, or a TCP transport; any per-token figure for vLLM’s, SGLang’s or TensorRT-LLM’s disaggregated modes standing alone (none of the three publishes one); the internal fabric of any specific per-GPU rental listing on our board (the board records price, not interconnect); and the widely repeated “30x” DeepSeek figure from Dynamo’s 2025 launch, which this desk could not trace to a single primary source stating it in that form — the sourced version, with its conditions, is the 7x InferenceX result quoted above.",
+  "honestyTitle": "When the split does not pay — the honest negatives",
+  "honestyNote": "You wanted throughput and you are on vLLM. vLLM’s disaggregated prefill is documented, in its maker’s words, as not improving throughput. What it buys is separate TTFT/ITL tuning and tail-ITL control. If neither is your problem, the split on this route buys you two fleets to babysit instead of one. Your model fits on one card. A split needs at least two GPUs and two serving instances to exist at all. Below multi-GPU serving, there is no prefill pool and decode pool — there is one GPU doing both, and the correct optimisations are batching, quantisation and prefix caching, all of which this site’s other guides cover. Your prompts are short. The transfer is a per-request fixed tax; prefill on a short prompt is a few milliseconds of compute. NVIDIA’s own recipes concede the point in configuration: the B200 and H200 disaggregated recipes enable conditional disaggregation with an effective-input threshold of 2,048 tokens — below that, requests are served aggregated even inside a “disaggregated” deployment. Your concurrency is low. The measured gains appear at concurrency 56–184 against an 8-GPU fleet. At a handful of concurrent requests, both pools idle in turn and an aggregated worker with chunked prefill — the alternative vLLM’s docs themselves point to — delivers the same latency shape with one moving part. Your tail latency has an SLO. At NVIDIA’s published operating points, P90 TTFT under the split is 10–25× worse than aggregated. The throughput and the tail are the same dial: you can trade one for the other, and any quote of the throughput gain without the concurrency it was measured at is half a fact. The complexity is real, and the docs say so. The production route (Dynamo) asks for a Kubernetes cluster, RDMA device plumbing, a shared model cache and per-worker host resources (the recipes request 512 GiB of host memory per four-GPU worker). The self-serve routes are labelled experimental (vLLM) and beta (TensorRT-LLM). SGLang’s page lists transfer-handshake timeouts and unsupported feature combinations. Budget the engineering as part of the price: at the measured savings — roughly $150 a month per billion output tokens on B200 — a single node’s worth of split has to run for a long time before it has paid for the week it took to stand up.",
+  "exits": [
+    [
+      "Compare prices",
+      "#/board"
+    ],
+    [
+      "Serverless GPU inference compared",
+      "#/guide/serverless-gpu-inference"
+    ],
+    [
+      "TTFT, TPOT, throughput, goodput — the inference metrics that decide your GPU bill",
+      "#/guide/inference-metrics-gpu-cost"
+    ]
+  ],
+  "related": [
+    "serverless-gpu-inference",
+    "inference-metrics-gpu-cost",
+    "runpod-batch-inference-pricing"
+  ]
 }
 ];
 var FIND_RANKED = {
