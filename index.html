@@ -9328,6 +9328,306 @@ var ARTICLES = [
     "inference-metrics-gpu-cost",
     "runpod-batch-inference-pricing"
   ]
+},
+{
+  "slug": "deploy-zaya1-5-8b-diffusion",
+  "hubSlug": "model-deployment",
+  "title": "Deploy ZAYA1.5-8B-Diffusion — one card runs it, but only one stack runs it fast",
+  "excerpt": "ZAYA1.5-8B-Diffusion is Zyphra’s self-speculative diffusion model, released as downloadable weights on Dec 10, 2026: a mixture of experts that drafts a block of tokens with one-step masked diffusion and verifies them autoregressively in the same forward pass, under Apache 2.0. The checkpoint is a single-card model — the download measures 19.02 GB, and the safetensors headers count 9,511,905,784 parameters in all, within a rounding step of the card’s 9.5B. The cheapest route that runs it with the speedup the model exists for is one H200 at RunPod Community $3.59 an hour — $2,620.70 a month — because vLLM’s dedicated zaya images, the only place the diffusion decoding lives, name datacenter cards only. The cheapest rent that fits it at all, an RTX 4090 at $0.34 an hour, runs it through Transformers or llama.cpp, which decode autoregressively and never touch the draft heads. On the one card Zyphra itself benchmarked, a B200 at $5.98 an hour, its own measured throughput works out to $1.37 per million output tokens for a single request and $0.07 per million at 128 concurrent. This guide measures the checkpoint, does the fit maths card by card, and separates the routes that keep the speedup from the routes that lose it.",
+  "publishedDate": "2026-12-11",
+  "readMinutes": 20,
+  "cta": [
+    [
+      "Compare GPU prices across every provider",
+      "#/board"
+    ],
+    [
+      "The model page for ZAYA1.5-8B-Diffusion",
+      "#/model/zaya1-5-8b-diffusion"
+    ]
+  ],
+  "ctaClosing": true,
+  "tldr": [
+    {
+      "label": "1× H200 — the cheapest documented fast route (vLLM zaya image, single-forward decoding)",
+      "vram": "RunPod Community · H200",
+      "bestFit": "The H200 is the cheapest card vLLM’s zaya support names, so this is the cheapest rent that keeps the diffusion speedup. Weights plus a full 131,072-token cache take 24.39 GB of its 141 GB, with space for large concurrent batches. Neither maker publishes an absolute H200 throughput, so no per-token figure is printed for it.",
+      "price": "$3.59/hr · $2,620.70/mo"
+    },
+    {
+      "label": "1× B200 — the card Zyphra benchmarked (vLLM zaya image, single-forward decoding)",
+      "vram": "RunPod Community · B200",
+      "bestFit": "The only route with a published absolute throughput: Zyphra measured about 1,215 decode tokens per second for one request and 25,468 across 128 concurrent requests on one B200, on its own prompt packet, decode time only. At the board rent that is $1.37 per 1M output tokens for a single request and $0.07 per 1M at 128 concurrent — every per-token figure in this guide traces to those two numbers.",
+      "price": "$5.98/hr · $4,365.40/mo"
+    },
+    {
+      "label": "1× RTX 5090 — fits in full, not named for the fast stack (Transformers, autoregressive decoding)",
+      "vram": "RunPod Community · RTX 5090",
+      "bestFit": "By memory this is the cheapest card that holds the weights and a full-length cache at once: 19.02 GB of weights plus 5.37 GB of cache is 24.39 GB of its 32 GB. But the zaya images’ documented support names datacenter Blackwell parts (GB200, GB300, B200, B300), not the consumer 5090 — so the documented route here is Transformers, decoding autoregressively, with no speedup.",
+      "price": "$0.69/hr · $503.70/mo"
+    },
+    {
+      "label": "1× RTX 4090 — the cheapest rent that fits, at a shorter context (Transformers or llama.cpp GGUF, autoregressive decoding)",
+      "vram": "RunPod Community · RTX 4090",
+      "bestFit": "Weights plus a 32,768-token cache total 20.37 GB of the card’s 24 GB — it fits, with about 3.6 GB left for the runtime. The full 131,072-token cache does not fit: 24.39 GB against a 24 GB card, before any runtime overhead. The official GGUF builds shrink the weights as far as 5.61 GB (Q4_K_M) — and the GGUF card states plainly that its files run in autoregressive mode, diffusion decoding not yet supported.",
+      "price": "$0.34/hr · $248.20/mo"
+    },
+    {
+      "label": "1× GB300 — vLLM’s own fastest measured speedup (vLLM zaya image, single-forward decoding)",
+      "vram": "Verda · GB300",
+      "bestFit": "vLLM measured its largest speedups on this card — 2.2× autoregressive throughput at one request, 1.7× at 128 — but published no absolute tokens-per-second for it, and Zyphra’s absolute numbers are B200 numbers. Priced because both makers document the route; no per-token figure can be attached to it.",
+      "price": "$15.93/hr · $11,628.90/mo"
+    },
+    {
+      "label": "AMD Instinct MI355X / MI350X — documented, unpriceable here (vLLM zaya ROCm image, single-forward decoding)",
+      "vram": "No board offer",
+      "bestFit": "vLLM supports the model on MI355X and MI350X from day 0, with its own ROCm image, and measured up to 1.8× at 8 requests on MI355X. Our board’s Dec 11 snapshot carries no verified MI355X or MI350X offer from any provider, so this route cannot be priced from the record — it is listed so the gap is visible, not filled with an estimate. The same applies to DGX Spark, a documented zaya target no board provider rents by the hour.",
+      "price": "Not priced — no verified offer"
+    }
+  ],
+  "metricTitle": "The short answer",
+  "metricBody": "Rent the single H200 if the speedup is the point: RunPod Community at $3.59 an hour, $2,620.70 a month (checked Dec 11, 2026), the cheapest card on vLLM’s documented zaya list, with memory to spare. Rent the B200 at $5.98 an hour if you want the one configuration anyone has measured end to end — Zyphra’s figures put its output at $1.37 per million tokens for a single agent stream and about $0.07 per million with 128 streams sharing the card. Rent the RTX 4090 at $0.34 an hour or the RTX 5090 at $0.69 only with your eyes open: both fit the checkpoint, the 5090 at full context, and both run it at plain autoregressive speed, because the diffusion decoding does not exist outside the zaya images. The bargain splits in two: the weights are cheap everywhere, and the speed is only sold on datacenter cards.",
+  "datedTables": [
+    {
+      "heading": "The card’s headline claims, judged",
+      "intro": "Each claim was checked against the repository before a word was priced.",
+      "cols": [
+        "The claim",
+        "The verdict"
+      ],
+      "rows": [
+        [
+          "“9.5B parameters in the checkpoint” — it checks out.",
+          "The 42 safetensors headers count 9,511,905,784: the main shards hold 8,840,489,464 against the card’s “8.8B total” (Zyphra’s own GGUF card prints the same counted 8.84B), and the draft-heads file holds 671,416,320 against the card’s 0.67B. The gap on the main figure is 0.5% — rounding, not a missing piece."
+        ],
+        [
+          "“Up to 2.1× faster” — true only inside one stack, and the card says so itself.",
+          "The speedup belongs to vLLM’s single-forward decoding in the dedicated zaya images; the card’s own limitations section states that Transformers loads the checkpoint but “decodes autoregressively: it skips the diffusion draft heads, so there is no speedup”, and the GGUF card says the same of llama.cpp."
+        ],
+        [
+          "“Day-0 support on Blackwell, H200, DGX Spark and MI355X” — documented by both makers, on a named list.",
+          "vLLM’s launch post confirms the list and adds MI350X; neither maker names the H100, the A100 or any consumer card for the fast path, and no throughput is published for any card except Zyphra’s B200."
+        ]
+      ]
+    },
+    {
+      "heading": "What you are actually downloading — the repository’s file listing, config and safetensors headers, read Dec 11, 2026",
+      "intro": "From the repository’s file listing, config and safetensors headers, read Dec 11, 2026 — sizes measured from the repository itself, parameters counted from the headers, not quoted from the announcement:",
+      "cols": [
+        "The fact",
+        "The detail"
+      ],
+      "rows": [
+        [
+          "The count:",
+          "9,511,905,784 parameters — 9.51 billion in the checkpoint as served, counted tensor by tensor across all 42 safetensors files. The 41 main shards hold 8,840,489,464 (40 layers of compressed convolutional attention, each followed by a top-1 mixture of experts — 16 experts per layer, hidden size 2,048, a 262,272-token vocabulary with embeddings tied to the output head). The diffusion draft heads ship as their own file, draft-heads.safetensors, holding 671,416,320 parameters — their own output layer and the rank-256 Markov head. Zyphra’s GGUF card independently prints 8.84B for the main model, the same counted figure."
+        ],
+        [
+          "Active parameters:",
+          "1.3B per token is the maker’s figure, and the card is precise about its edges: the 1.3B includes the embedding table; excluding it, 0.75B are active. The GGUF card prints 1.29B. Nothing in the repository derives the figure independently, and this guide builds nothing on it — active parameters drive speed, not memory, and the config’s shape (one of 16 experts per token) is consistent with a small active share."
+        ],
+        [
+          "The download, measured:",
+          "The 42 safetensors files total 19,023,970,056 bytes — 19.02 GB (17.72 GiB), of which the tensors themselves are 19,023,812,928 bytes and the draft-heads file alone is 1,342,832,992 bytes. The whole repository — tokenizer (33.39 MB), chat template, configs, card and chart images — totals 19,058,774,324 bytes (19.06 GB) across 55 files. There is one checkpoint in the main repository; the smaller builds live in the GGUF repository (below)."
+        ],
+        [
+          "The precision, from the headers:",
+          "The checkpoint is a BF16 checkpoint — 9,511,905,104 of the counted parameters are stored in BF16, and the remaining 680 are FP32. Nothing ships pre-quantised. The FP8 in every headline is a serve-time choice: vLLM’s post states that the experts ship in BF16 and vLLM quantises them to FP8 at load, and Zyphra’s throughput was measured with FP8 experts. Budget your memory from the BF16 download; on the Transformers route it is BF16 throughout."
+        ],
+        [
+          "The GGUF builds:",
+          "Zyphra’s own GGUF repository carries five llama.cpp builds, measured from its file listing: BF16 17,776,816,288 bytes (17.78 GB), Q8_0 9,527,138,848, Q6_K 7,395,972,192, Q5_K_M 6,478,222,432 and Q4_K_M 5,614,457,952 bytes (5.61 GB). Its card is explicit that these files “run the model in AR mode, diffusion / multi-token decoding is not yet supported in our llama.cpp” — the small-download route for local use, not a way to keep the speedup on a small card."
+        ],
+        [
+          "Context and cache:",
+          "The shipped configuration is 131,072 tokens (max_position_embeddings in the config, rope theta 5,000,000, partial rotary factor 0.5) — card and config agree, with no serve-time override needed. The cache costs 40 KiB per token in BF16, checkable from the config: 40 layers × 2 KV heads × 128 head dimension × 2 bytes = 40,960 bytes. One full-length sequence caches in 5.37 GB; the memory section builds every fit from these numbers."
+        ],
+        [
+          "The decoding, in one paragraph:",
+          "Each forward pass carries 24 rows per request — 8 causal verify rows that check the previous block of 7 drafted tokens, and 16 bidirectional mask rows that draft the next block — and commits, on Zyphra’s prompt packet, an average of 3.2 tokens per pass (2.2 drafts accepted, plus the verification token). Acceptance is text-dependent: about 2.6 tokens per pass on new text, about 5 on repeated text and about 7 inside long repeats, against a maximum of 8. Verification is against the model’s own output head, so the output distribution is the model’s own at any temperature — the same weights decoding autoregressively would produce the same distribution."
+        ],
+        [
+          "The job it does:",
+          "Zyphra positions it as an agent model — repo-level code, tool calling, long multi-step sessions — and the card’s benchmark table (61.1% on SWE-bench Verified, 58.3% on SWE-bench Pro v2, a 49.5% average across 16 coding, agentic and reasoning evals) is the maker’s own measurement, labelled as such wherever this guide repeats it. Its stated weak point is long-context reasoning: on AA-LCR it scores 57.7%, trailing both smaller models in its own table. Text only; no vision or audio input."
+        ],
+        [
+          "Licence:",
+          "Apache 2.0, declared in the card — with no licence file in the repository. The full read is in the licence section below; the short version is that the declaration is unambiguous and repeated, and the missing file is worth knowing about."
+        ]
+      ]
+    },
+    {
+      "heading": "The memory maths: 19 GB of weights and a 40 KiB toll per token",
+      "intro": "This model’s sizing is simple enough to do exactly. The weights are one BF16 checkpoint; the cache is one flat rate per token per sequence, with no sliding-window discount in the config (sliding_window is null) and a small fixed convolution state (0.4 MiB per sequence, per the GGUF card):",
+      "cols": [
+        "The figure",
+        "The maths"
+      ],
+      "rows": [
+        [
+          "Weights",
+          "= 19,023,970,056 bytes = 19.02 GB, the same on every route that serves the main checkpoint."
+        ],
+        [
+          "KV cache per token",
+          "= 40 layers × 2 KV heads × 128 head dim × 2 bytes (BF16) = 40,960 bytes = 40 KiB."
+        ],
+        [
+          "One sequence at 32,768 tokens:",
+          "40,960 × 32,768 = 1,342,177,280 bytes = 1.34 GB. Weights + cache = 20.37 GB."
+        ],
+        [
+          "One sequence at the full 131,072 tokens:",
+          "40,960 × 131,072 = 5,368,709,120 bytes = 5.37 GB. Weights + cache = 24.39 GB."
+        ],
+        [
+          "Concurrency multiplies the cache, never the weights:",
+          "128 sequences averaging 8,192 cached tokens each need 128 × 8,192 × 40,960 = 42.95 GB of cache — 61.97 GB alongside the weights. That is the arithmetic behind the card choices below: the weights decide whether the model loads, the cache decides how much work the card can hold."
+        ]
+      ]
+    },
+    {
+      "heading": "Set against the cards: what fits where",
+      "intro": "The totals above, set against the cards this guide prices:",
+      "cols": [
+        "The card",
+        "The fit"
+      ],
+      "rows": [
+        [
+          "24 GB (RTX 4090):",
+          "The full-context total, 24.39 GB, exceeds the card before a single runtime buffer is allocated — a full-length sequence cannot be served from the BF16 checkpoint on this card. At 32,768 tokens the total is 20.37 GB, leaving about 3.63 GB for the framework and its graphs: workable on the documented Transformers route, tight, and the honest ceiling for this card. The GGUF builds change the picture — Q4_K_M’s 5.61 GB of weights leaves room for several full-length caches — at autoregressive speed, per the GGUF card itself."
+        ],
+        [
+          "32 GB (RTX 5090):",
+          "The full-context total of 24.39 GB fits with about 7.61 GB to spare — the cheapest card in this guide that holds the checkpoint and one full-length sequence at once, with modest room for a second sequence. What it does not have is a documented fast stack: the zaya images’ support list names datacenter Blackwell parts, and this guide does not stretch “Blackwell” to cover a consumer card neither maker names."
+        ],
+        [
+          "141 GB (H200) and 192 GB (B200):",
+          "The weights and one full cache are a quarter or less of either card; the question flips from fitting to feeding. Zyphra’s own 128-concurrent test — prompts up to 32k tokens — is exactly the regime where the cache arithmetic above reaches tens of gigabytes, and both cards hold it without strain. These are serving cards for this model, which is why the documented fast stack lives on them."
+        ],
+        [
+          "DGX Spark:",
+          "The card’s own recipe caps vLLM at half of the Spark’s 128 GB of unified memory (--gpu-memory-utilization 0.5) and 24 requests in flight (--max-num-seqs 24). The weights and cache fit that budget easily; the cap is about sharing the machine, and it is the maker’s own number."
+        ]
+      ]
+    },
+    {
+      "heading": "The serving routes, and which ones keep the speedup",
+      "intro": "Three stacks load this checkpoint today, and they divide cleanly into one that keeps the diffusion decoding and two that discard it:",
+      "cols": [
+        "Route",
+        "Status",
+        "What the record says"
+      ],
+      "rows": [
+        [
+          "vLLM’s zaya images",
+          "The fast route, and the only fast route",
+          "vLLM provides dedicated images, vllm/vllm-openai:zaya for NVIDIA and vllm/vllm-openai-rocm:zaya for AMD, and one flag turns the decoding on: --speculative-config '{ \"method\": \"single_forward\" }'. Documented support, from vLLM’s own launch post (Dec 10, 2026): NVIDIA Blackwell (GB200 and GB300, and B200 and B300 on x86_64), NVIDIA H200, NVIDIA DGX Spark, and AMD Instinct MI355X and MI350X. The post is candid that this is a dedicated build — the code “is going upstream” in a pull request it names — so the zaya tag, not a stock vLLM install, is the route. Inside it, the experts run in FP8 (quantised from the BF16 weights at load) on TensorRT-LLM MoE kernels on Blackwell, DeepGEMM on H200 and DGX Spark, and HIP kernels on the AMD cards. Per-card limits are documented, not discovered: on MI355X, single-forward decoding serves at most 256 concurrent requests, so the recipe caps --max-num-seqs 256; on DGX Spark, the recipe caps vLLM’s memory share at 0.5 and requests at 24. The launch command (from the card; the AMD and DGX Spark variants differ as described): docker run --gpus all --ipc=host -p 8000:8000 -v ~/.cache/huggingface:/root/.cache/huggingface vllm/vllm-openai:zaya Zyphra/ZAYA1.5-8B-Diffusion --speculative-config '{ \"method\": \"single_forward\" }' --enable-auto-tool-choice --tool-call-parser zaya --reasoning-parser zaya. Omitting the --speculative-config flag in the zaya image serves the model autoregressively — the one-flag difference between the fast route and the slow one, inside the same container."
+        ],
+        [
+          "vLLM’s second mode — double-forward",
+          "Same images, a different trade",
+          "The same images serve a double-forward mode (a separate mask pass after each verification pass, 15 drafts per step), which accepts more per step — 5.4 tokens against single-forward’s 3.2 on vLLM’s prompt set — but pays two passes for it. vLLM’s comparison: single-forward leads at low concurrency on NVIDIA and at every concurrency on MI355X; from 8 requests up on GB200 and GB300 the two are about even. The card recommends single-forward, and this guide prices nothing on double-forward."
+        ],
+        [
+          "Transformers",
+          "The universal route, at ordinary speed",
+          "The card’s limitations section states it plainly: Transformers loads the checkpoint as ZayaForCausalLM without custom code (the card says tested with Transformers 5.22; the config records transformers_version 5.14.1), but decodes autoregressively — the draft heads, in their separate file, are skipped, and there is no speedup. This route runs anywhere the BF16 checkpoint fits, including the consumer cards in the table — you lose the speed, not the answers."
+        ],
+        [
+          "llama.cpp via the official GGUF builds",
+          "The small-download route, also at ordinary speed",
+          "Zyphra’s GGUF repository (five builds, 5.61 GB to 17.78 GB, measured in the download section) runs under llama.cpp with the chat template embedded. Its card states the limit in its second paragraph: the files run in autoregressive mode and diffusion decoding is “not yet supported in our llama.cpp”. One behavioural difference worth knowing: in llama.cpp, thinking is on by default and always on unless switched off — the template’s hybrid mode is not available there."
+        ]
+      ],
+      "after": "Sampling defaults matter to the numbers: Zyphra recommends temperature 0.6 and top-p 0.95 for all use, its evals ran at those settings with thinking forced on, and its throughput packet ran at temperature 1 and top-p 1 — the speed and the scores were not measured under the same settings. In multi-turn tool use, the card instructs you to return each assistant message’s reasoning content unchanged in the next request."
+    },
+    {
+      "heading": "What it costs: rent, tokens, and what cannot be priced",
+      "intro": "Card rents from the board snapshot checked Dec 11, 2026 (cheapest verified offer per card; monthly = hourly × 730). Cost per million output tokens exists only where a maker published a throughput. Zyphra’s are the only absolute figures: on one NVIDIA B200, over its 478-prompt packet of agentic and reasoning prompts up to 32k tokens long — decode time only, FP8 experts, up to 4,096 output tokens per reply, prefix caching off, temperature 1 and top-p 1 — it measured about 1,215 decode tokens per second for a single request and 25,468 across 128 concurrent:",
+      "cols": [
+        "The figure",
+        "The arithmetic"
+      ],
+      "rows": [
+        [
+          "1× RTX 4090:",
+          "$0.34 (RunPod Community) = $0.34/hr → $248.20/month. Autoregressive routes only."
+        ],
+        [
+          "1× RTX 5090:",
+          "$0.69 (RunPod Community) = $0.69/hr → $503.70/month. Autoregressive routes documented."
+        ],
+        [
+          "1× H200:",
+          "$3.59 (RunPod Community) = $3.59/hr → $2,620.70/month. The cheapest documented zaya route."
+        ],
+        [
+          "1× B200:",
+          "$5.98 (RunPod Community) = $5.98/hr → $4,365.40/month. The benchmarked route."
+        ],
+        [
+          "1× GB300:",
+          "$15.93 (Verda) = $15.93/hr → $11,628.90/month. (Oracle’s 4-GPU GB300 node lists at $72.00/hr on the same snapshot — a node rate, not a single-card offer.)"
+        ],
+        [
+          "MI355X / MI350X and DGX Spark:",
+          "No verified offer in the snapshot — not priced, for the reason given in the table."
+        ],
+        [
+          "Single request, per 1M output tokens:",
+          "1,215 × 3,600 = 4,374,000 output tokens per hour. $5.98 ÷ 4.374 = $1.37 per 1M output tokens. This is the agent-fleet number: one stream, working through a task, at the maker’s measured speed."
+        ],
+        [
+          "128 concurrent, per 1M output tokens:",
+          "25,468 × 3,600 = 91,684,800 per hour. $5.98 ÷ 91.685 = $0.07 per 1M output tokens ($0.065 before rounding). The same card, filled — the figure assumes your workload can keep 128 agent streams busy on prompts resembling Zyphra’s packet; those are the maker’s test conditions, printed here because the number is meaningless without them."
+        ],
+        [
+          "Every other route:",
+          "vLLM publishes speedups, not speeds, for the GB300 (2.2× at one request, 1.7× at 128), GB200 (2.1× and 1.6×) and MI355X (up to 1.8× at 8 requests, 1.25× at 128), and nothing absolute for the H200; the autoregressive routes have no published throughput at all. A multiplier without a base rate cannot be turned into a cost per token, so no per-token figure is printed for those routes — only the rent above. Anyone quoting you a per-token cost for this model on an H200 today is estimating."
+        ]
+      ],
+      "after": "What the speedup is worth, in the makers’ own terms. The honest comparison the record supports is not self-host against a hosted API — no hosted price for this model was verified in the record this guide is built from, so no break-even is printed. It is fast decoding against slow decoding on the same weights. On Zyphra’s B200 packet, single-forward decoding delivers 2.1× the single-request throughput of the same checkpoint decoding autoregressively, and 1.4× at 128 concurrent requests; vLLM’s independent measurements land in the same range (2.1–2.2× at one request on GB200 and GB300, 1.6–1.7× at 128), and on vLLM’s EnterpriseOps-Gym run — 649 multi-step enterprise tasks — the GB200 finished the benchmark 3.1× faster at the same score. Read together: the diffusion decoding is worth roughly a doubling of output per rented hour for single-stream agent work, shrinking toward a 40–70% gain as the card fills. That is why the route split matters more than the rent split: the RTX 4090 at $0.34 an hour is 10.6× cheaper than the H200, and forfeits a speedup worth about 2× — for evaluation and low-volume work the cheap card still wins on arithmetic; for a production agent fleet, the documented fast route earns its rent. Routes no documentation names are not priced as fast routes: no H100 route (the zaya images do not name it), and no A100 route (nothing names it at all)."
+    },
+    {
+      "heading": "Licence — Apache 2.0 as declared, and no licence file in the repository",
+      "cols": [
+        "The licence",
+        "What it says"
+      ],
+      "rows": [
+        [
+          "Apache 2.0 — declared in the card’s front matter and the repository’s Hugging Face tag; no LICENSE file ships in the repository",
+          "The model card’s metadata declares Apache 2.0 (license: apache-2.0 in the card’s front matter, and the repository carries the license:apache-2.0 tag on Hugging Face), and the card closes with a licence section that states it in full: “Apache 2.0.” It is the most permissive declaration in common use: use, modify and serve commercially, with the licence and copyright notice carried along, and no usage ceiling, revenue threshold or separate agreement mentioned anywhere in the repository. What you are relying on is the declaration itself: the main repository ships no LICENSE file — its 55 files are the weights, the tokenizer, the configs, the chat template, the card and the card’s images, with no licence text among them. One gap further out: the GGUF repository’s card metadata carries no licence declaration of its own — its front matter names the base model but no licence — so the Apache 2.0 covering the GGUF builds is the main repository’s declaration, inherited by reference rather than restated. Most renters will take Zyphra at its word, and reasonably: the declaration is unambiguous and repeated. If your use needs the licence text on file, you will be saving the card’s declaration, because there is no file to save."
+        ]
+      ]
+    }
+  ],
+  "licenceTitle": "How we check",
+  "licenceBody": "The repository: Zyphra/ZAYA1.5-8B-Diffusion on Hugging Face (revision 78515d40) — file listing and sizes via the API, config.json, generation_config.json, README, and all 42 safetensors headers, read Dec 11, 2026. Parameter counts and byte totals are this desk’s sums over those headers and that listing. Serving: the card’s vLLM quickstart and limitations sections (same README) and vLLM’s launch post, “ZAYA1.5-8B-Diffusion on vLLM: Drafting and Verifying in One Forward Pass” (Dec 10, 2026) — supported hardware, the zaya images, per-card caps, the FP8-at-load detail and the relative speedups, read Dec 11, 2026. GGUF builds: Zyphra/ZAYA1.5-8B-Diffusion-GGUF — file listing and sizes via the API and the card’s mode, memory and parameter tables, read Dec 11, 2026. Rental prices: GPUJournal’s board snapshot, checked Dec 11, 2026 — RunPod Community RTX 4090 $0.34, RTX 5090 $0.69, H200 $3.59 and B200 $5.98, Verda GB300 $15.93, per GPU per hour. Monthly = hourly × 730. The snapshot carries no MI355X, MI350X or DGX Spark offer. What could not be verified is printed as such in the text: the 1.3B active-parameter figure (the maker’s, underived in public), any absolute throughput for the H200, GB300, MI355X, RTX 5090 or RTX 4090 routes (none published), any board price for the MI355X, MI350X or DGX Spark routes (no verified offer exists), and any hosted API price for this model (none verified). Every other figure traces to a record listed above and read on Dec 11, 2026.",
+  "honestyTitle": "Honest negatives",
+  "honestyNote": "The speedup is one flag deep, and easy to lose silently. Serve the checkpoint through Transformers, through llama.cpp, or through the zaya image without the --speculative-config flag, and you get a correct, ordinary autoregressive model at ordinary speed — nothing warns you that the draft heads are sitting unused. Any benchmark that does not state its stack and its flag is measuring an unknown one of the two models this checkpoint contains. The gain shrinks exactly where fleets live. Zyphra’s own figures fall from 2.1× at one request to 1.4× at 128 concurrent, because each single-forward request carries 24 rows into every step against autoregressive decoding’s one. Acceptance also depends on the text — about 2.6 tokens per pass on new text against about 7 inside long repeats — so repetitive agent text speeds up more than novel prose does. Budget on the low end of both ranges. Every performance number in this guide is a maker’s. The throughput is Zyphra’s, on Zyphra’s prompt packet; the speedups on other cards are vLLM’s, on vLLM’s selected prompt set; the benchmark scores are Zyphra’s, run on Zyphra’s harnesses with thinking forced on. The two makers’ speedup ranges agree with each other, which is corroboration of a kind — but no third party has published a run of this model in the record, and the technical report is still, in the card’s words, to follow. The fast stack is a dedicated build, two days old. The zaya images are vLLM builds with the support not yet upstream (vLLM names the pull request itself). That is normal for a day-0 launch and it is also a dependency: you are pinning a special image tag for the model’s central feature, and the route’s maturity is the launch’s maturity. The documented per-card caps — 256 concurrent requests on MI355X, 24 on DGX Spark — are early-stack limits printed by the makers. Long-context reasoning is the model’s own admitted weak point. The card lists it among its limitations: on AA-LCR, ZAYA1.5 scores 57.7% and trails both smaller comparison models. The 131,072-token window is real and cheap to cache; what the model does with a full one, on the maker’s own evidence, is its weakest work. Test it on your longest sessions before the window sells you the model. Text only, and hybrid thinking has edges. No image or audio input. Thinking is hybrid by default — the model decides how much to reason — while the published evals forced it on, so the scores describe the forced mode; and in llama.cpp the hybrid mode does not exist at all.",
+  "exits": [
+    [
+      "Compare prices",
+      "#/board"
+    ],
+    [
+      "The release story — Zyphra’s ZAYA1.5-8B-Diffusion drafts and verifies its own tokens in one pass",
+      "#/story/zyphra-zaya-diffusion-dec-10"
+    ],
+    [
+      "The model page for ZAYA1.5-8B-Diffusion",
+      "#/model/zaya1-5-8b-diffusion"
+    ]
+  ],
+  "related": [
+    "deploy-ling-3-2-flash",
+    "deploy-qwen4-35b-a3b",
+    "deploy-ash-droid"
+  ]
 }
 ];
 var FIND_RANKED = {
