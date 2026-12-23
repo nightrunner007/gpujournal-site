@@ -510,4 +510,6 @@
   <url><loc>https://gpujournal.ai/story/moonshot-kimi-k3-2-flash-dec-22</loc></url>
 <url><loc>https://gpujournal.ai/story/nvidia-nemotron-labs-dory2-0-4b-open-weights-dec-22</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
 <url><loc>https://gpujournal.ai/model/nemotron-labs-dory2-0-4b</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://gpujournal.ai/story/zyphra-zonos3-small-open-weights-dec-22</loc><lastmod>2026-12-23</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://gpujournal.ai/model/zonos3-small</loc><lastmod>2026-12-23</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
 </urlset>
