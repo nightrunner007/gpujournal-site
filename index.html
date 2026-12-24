@@ -10011,6 +10011,313 @@ var ARTICLES = [
     "deploy-qwen4-35b-a3b",
     "deploy-ash-droid"
   ]
+},
+{
+  "slug": "deploy-glm-5-4",
+  "hubSlug": "model-deployment",
+  "title": "Deploy GLM-5.4 yourself — a 780 GB download, and the smallest documented setup is four GB300s",
+  "excerpt": "GLM-5.4 is Z.ai's first flagship on its Loop Transformer design, released as downloadable weights on Dec 23, 2026, a month after it launched inside Z.ai's own products. The safetensors metadata counts 753,985,860,610 parameters, and the default checkpoint measures 780.27 GB in MXFP8 across 282 files. Nothing about this model fits on a card, or on most nodes: the smallest setup either serving framework documents is one tray of four GB300s. The cheapest route a framework has actually run end to end is a different shape entirely: the FP8 checkpoint on eight H200s at RunPod Community $3.59 per GPU per hour, $28.72 an hour, $20,965.60 a month (checked Dec 24, 2026). And the comparison that decides most rentals is Z.ai's own API at $4.40 per million output tokens, because no framework has published a throughput for this model yet, the honest break even question is not what a self hosted token costs. It is how fast a node would have to run, around the clock, before its tokens cost less than the API's. This guide measures the checkpoints, shows which recipes have actually been run and which are starters, and prints that arithmetic.",
+  "publishedDate": "2026-12-24",
+  "readMinutes": 24,
+  "cta": [
+    [
+      "Compare GPU prices across every provider",
+      "#/board"
+    ],
+    [
+      "The model page for GLM-5.4",
+      "#/model/glm-5-4"
+    ]
+  ],
+  "ctaClosing": true,
+  "tldr": [
+    {
+      "label": "8× H200 — the cheapest route that has been run (SGLang, FP8 checkpoint, TP8)",
+      "vram": "RunPod Community · H200",
+      "bestFit": "SGLang has run this one end to end: full GSM8K on the FP8 checkpoint, on a pre release SGLang build. The checkpoint is the separate Block 128 FP8 build (756.98 GB), not the MXFP8 default, and SGLang rates a single node at about 256K to 320K tokens of active context, not the full 1M. RunPod Community's rate is carried in the Dec 24 snapshot rather than re read that day; the cheapest re read H200 offer, Hyperstack at $5.00/GPU, puts the same node at $40.00/hr and $29,200.00/month.",
+      "price": "$28.72/hr · $20,965.60/mo"
+    },
+    {
+      "label": "4× GB300 — the smallest documented setup (vLLM or SGLang, MXFP8, TP4)",
+      "vram": "Verda · GB300",
+      "bestFit": "The floor both frameworks name for the default checkpoint: one tray holds the 780.24 GB of weights at 195.06 GB a card and still fits at least 1.09M tokens of cache, on SGLang's own long context run. SGLang marks its GB300 recipes run and passed; vLLM ships the tray as its reference NVIDIA layout. Oracle OCI lists the same tray at $72.00/hr if you want a second quote.",
+      "price": "$69.68/hr · $50,866.40/mo"
+    },
+    {
+      "label": "8× B300 — the roomy Blackwell node (vLLM or SGLang, MXFP8, TP8)",
+      "vram": "RunPod Secure · B300",
+      "bestFit": "Weights take 97.53 GB of each 288 GB card, so this node is bought for cache room and concurrency, not for fitting the model. SGLang marks all 18 of its B300 MXFP8 and NVFP4 recipes run and passed, again on a pre release build; vLLM lists the node in its prerequisites. Costs $4.64 an hour more than the GB300 tray for twice the GPUs.",
+      "price": "$74.32/hr · $54,253.60/mo"
+    },
+    {
+      "label": "8× B200 — fits by memory, run by nobody in the record (MXFP8)",
+      "vram": "Hyperstack · B200",
+      "bestFit": "The maths fits: 97.53 GB of weights on a 192 GB card leaves about 94 GB a card. But SGLang labels its B200 recipes Not Verified, and the vLLM recipe's prerequisites name only GB300 trays, B300 nodes and AMD cards. Priced here because renters will ask; flagged because no framework has published a run on it. RunPod Community lists B200 at $5.98/GPU, carried in the snapshot, which would make the node $47.84/hr.",
+      "price": "$56.00/hr · $40,880.00/mo"
+    },
+    {
+      "label": "2× 8× H100 — the two node Hopper route (SGLang, FP8 checkpoint, TP16 or DEP16)",
+      "vram": "RunPod Community · H100 SXM",
+      "bestFit": "One node of H100s cannot hold any official checkpoint: eight 80 GB cards total 640 GB against 756.95 GB of FP8 weights. SGLang ships a two node starter for the FP8 build and labels it Not Verified. More rent than the single H200 node, two machines to run, and no published run behind it. The cheapest re read H100 SXM offer, Thunder Compute at $3.20/GPU, puts it at $51.20/hr.",
+      "price": "$43.04/hr · $31,419.20/mo"
+    },
+    {
+      "label": "8× MI350X or MI355X — run by vLLM, priced by nobody on the board (vLLM, MXFP8, DP8 + EP8)",
+      "vram": "No board offer",
+      "bestFit": "The one AMD route in either framework's pages, and vLLM marks it run on real hardware: each rank held about 2.0M tokens of FP8 cache. SGLang lists the same cards as Not Verified in its selector. Our board carries no MI350X or MI355X offer in the Dec 24 snapshot, so this route is named and not priced. If you hold these cards already, it is the best documented route in this guide after the H200 node.",
+      "price": "Not priced — no board offer"
+    },
+    {
+      "label": "Hosted API — Z.ai's own route (Z.ai API Platform)",
+      "vram": "Z.ai · hosted API",
+      "bestFit": "Z.ai's pricing page, read Dec 24, 2026: $1.40 per 1M input tokens, $0.26 per 1M cached input, $4.40 per 1M output, cache storage listed as limited time free. The same row as GLM-5.3. The break even section shows what a node has to do to beat the output price, and why that question currently has no measured answer.",
+      "price": "$1.40 in / $0.26 cached / $4.40 out per 1M tokens"
+    }
+  ],
+  "metricTitle": "The short answer",
+  "metricBody": "Rent the 8× H200 node if price decides it: RunPod Community at $28.72 an hour, $20,965.60 a month (checked Dec 24, 2026), running the FP8 checkpoint under SGLang, the only route in this guide that pairs the lowest rent with a framework run on the real weights. Accept its ceiling with it: SGLang rates that node at roughly a quarter of the model's 1M context in active use. Rent the 4× GB300 tray at $69.68 an hour from Verda if the 1M context is the point, because that tray is the smallest setup documented for the default MXFP8 checkpoint and the only small setup with a measured million token cache. Rent the 8× B300 node at $74.32 an hour if the work is many concurrent long requests and the cache room is worth more than the tray's lower rent. Treat the B200 node at $56.00 an hour as a memory calculation, not a route, until a framework publishes a run on it. And do the hosted comparison before any of it: Z.ai sells this model at $4.40 per million output tokens, and the H200 node would need to sustain about 1,813 output tokens a second, every second of the month, just to match that output price. Whether it can is a measurement nobody has published yet.",
+  "datedTables": [
+    {
+      "heading": "The launch framing, judged",
+      "intro": "Each headline claim was checked against the repository and the framework pages before a word was priced.",
+      "cols": [
+        "The claim",
+        "The verdict"
+      ],
+      "rows": [
+        [
+          "“754B parameters” — it checks out.",
+          "The safetensors metadata counts 753,985,860,610, within 0.002% of the headline. SGLang's cookbook decomposes it as about 744B of backbone plus the built in MTP draft layer and the vision encoder making up the rest; the counted total is the one to size from, and for once it is the maker's own number."
+        ],
+        [
+          "“About 32B active per token” — the frameworks disagree.",
+          "The vLLM recipe says about 32B; the SGLang cookbook says about 42B of physical active parameters and about 56B of compute equivalent across the looped pass. Both cannot be the same measurement. This guide builds nothing on either figure, because active parameters drive speed, and speed is exactly what nobody has published."
+        ],
+        [
+          "“Runs on four GB300s” — true for MXFP8, false for BF16.",
+          "The tray's 1,152 GB holds the 780.24 GB default checkpoint with room to spare. The BF16 checkpoint is 1,507.98 GB and does not fit the tray at all; it needs eight 288 GB cards by memory, and no recipe in either framework names it as a serving route today."
+        ],
+        [
+          "“1M context” — shipped in the config, demonstrated on Blackwell.",
+          "Unlike the serve time overrides this desk has flagged on other models, the config in the repository sets max_position_embeddings to 1,048,576 natively. SGLang has run 991K on Blackwell MXFP8 and the full 1M on the NVFP4 build; on the H200 node it rates active context at about 256K to 320K. The window is real, and it is hardware dependent."
+        ]
+      ]
+    },
+    {
+      "heading": "What you are actually downloading — the repositories' file trees, configs and safetensors metadata, read Dec 24, 2026",
+      "intro": "From the repositories' file trees, configs and safetensors metadata, read Dec 24, 2026 — sizes measured from the repositories themselves, parameters taken from the checkpoint metadata, not quoted from the announcement:",
+      "cols": [
+        "The fact",
+        "The detail"
+      ],
+      "rows": [
+        [
+          "The count:",
+          "753,985,860,610 parameters — 753.99 billion, the same total in all three official checkpoints. In the MXFP8 build, 751,226,191,872 parameters are stored as FP8 E4M3, 2,759,649,282 stay BF16 and 19,456 are FP32. The architecture behind the count: 78 stored decoder layers — 26 prelude, a 28 layer block that runs twice, 24 coda — so each token passes through 106 layers of compute; hidden size 6,144; 256 routed experts with 8 active per token plus one shared expert; the first 3 layers dense; one MTP layer for speculative drafting; and a 24 layer vision encoder for image and video input, all inside the same download."
+        ],
+        [
+          "The downloads, measured:",
+          "the default repository totals 780,272,119,646 bytes — 780.27 GB across 292 files, of which the 282 safetensors files are 780,238,652,828 bytes (780.24 GB) and the rest is the index, the tokenizer and the code. The BF16 sibling, zai-org/GLM-5.4-BF16, totals 1,508,006,741,381 bytes — 1,508.01 GB, its weights 1,507.98 GB across the same 282 files. The FP8 sibling, zai-org/GLM-5.4-FP8, totals 756,979,176,145 bytes — 756.98 GB, its weights 756.95 GB across 142 files, in the Block 128 FP8 layout Hopper wants. Three official builds, three sizes, and which one you download is decided by your cards, not by preference."
+        ],
+        [
+          "A fourth build exists and is not Z.ai's:",
+          "RadixArk publishes an NVFP4 build at 466,199,203,864 bytes — 466.20 GB, which SGLang has run on Blackwell and which fits shapes the official builds cannot, including a single tray of four GB200s. It is a third party quantisation of the weights, listed here because the framework pages treat it as a first class route, and flagged as third party wherever this guide mentions it. Its parameter metadata counts stored elements differently and is not comparable to the official count above."
+        ],
+        [
+          "Attention and cache shape:",
+          "every layer uses MLA with DeepSeek Sparse Attention. The config gives the cache its size: kv_lora_rank 512 plus a 64 wide rope key part, an indexer that selects the top 2,048 positions per token, and a second cache bank only 128 tokens wide for the loop's second pass. The memory section does the arithmetic; the short version is that the sparse design is why a 754B model can talk about a 1M context on one tray at all."
+        ],
+        [
+          "Context and output:",
+          "the shipped configuration is 1,048,576 tokens, natively, with up to 128K of output per Z.ai's docs. Generation defaults in the checkpoint: temperature 1.0, top_p 0.95, and thinking always on — the chat template does not honour switching thinking off; depth is set with reasoning_effort at low, high or max, and max is the default."
+        ],
+        [
+          "The job it does:",
+          "Z.ai positions GLM-5.4 as the start of what it calls Generalized Coding — code as the base skill for long horizon agent work, engineering and design tasks — and claims intelligence comparable to models of 2T to 3T parameters. That claim is the maker's own: no benchmark table ships on the model card, and neither framework's verification amounts to a quality evaluation of the full model. SGLang's runs do include full GSM8K passes on the real weights (1,319 questions, all natural stops) on its passed routes, which is a serving check, not a capability verdict."
+        ],
+        [
+          "Licence: the GLM-5.4 License, MIT style terms with one large condition.",
+          "The full read is in the licence section below; the short version is that ordinary use, modification, fine tuning and selling are all permitted, and a security review condition waits for model as a service operators inside companies whose total revenue passes $1 billion in any 12 months."
+        ]
+      ]
+    },
+    {
+      "heading": "The memory maths: 780 GB of weights, and a cache that stays small on purpose",
+      "intro": "GLM-5.4 caches attention the MLA way: instead of storing full keys and values per head, each layer stores one compressed latent per token, kv_lora_rank 512 values plus the 64 value rope key part. The loop does not multiply that by its two passes, because the second pass reuses the first pass's sparse selections and keeps only its own 128 token sliding window bank. The config therefore gives the cache size exactly, with two stated assumptions: the latent is held once per token per layer on each rank, as both frameworks' published pool sizes are consistent with, and the sparse indexer's own state sits on top of these figures.",
+      "cols": [
+        "The figure",
+        "The maths"
+      ],
+      "rows": [
+        [
+          "Cache per token:",
+          "= 78 layers × (512 + 64) values = 44,928 values per token."
+        ],
+        [
+          "In FP8 (1 byte a value):",
+          "44,928 bytes a token, so one full 1,048,576 token sequence costs 47.11 GB of cache, and a 262,144 token sequence costs 11.78 GB."
+        ],
+        [
+          "In BF16 (2 bytes):",
+          "89,856 bytes a token, 94.22 GB per full 1M window. In NVFP4 (half a byte), the cache dtype vLLM uses on Blackwell: 22,464 bytes a token, 23.56 GB per full window."
+        ]
+      ],
+      "after": "Cross checks against the frameworks' own pools: SGLang's long context run held at least 1.09M cache tokens on a four GB300 tray at a 0.89 memory fraction — the tray maths below leaves 61.26 GB a card after weights, against 48.97 GB for 1.09M tokens at the FP8 figure. vLLM's AMD run held about 2.0M FP8 tokens a rank, 89.86 GB at this rate, on 288 GB cards. The derived rate and the published pools agree."
+    },
+    {
+      "heading": "Set against the weights, per GPU",
+      "cols": [
+        "The split",
+        "The fit"
+      ],
+      "rows": [
+        [
+          "MXFP8 at TP4",
+          "(the GB300 tray): 780.24 GB divides to 195.06 GB a card on 288 GB cards, leaving 92.94 GB a card before the runtime takes its share — the roomiest small setup, and the reason the million token cache lives here."
+        ],
+        [
+          "MXFP8 at TP8",
+          "(B300, B200, MI350X nodes): 97.53 GB a card. On a 288 GB B300 that leaves about 190 GB a card, which is concurrency room. On a 192 GB B200 it leaves about 94 GB a card, which is workable room attached to an unverified recipe. On an 80 GB H100 the card total is the problem before the split is: eight cards hold 640 GB in total, less than the checkpoint, so no H100 node of eight runs MXFP8 at any split."
+        ],
+        [
+          "FP8 at TP8",
+          "(the H200 node): 756.95 GB divides to 94.62 GB a card on 141 GB cards, leaving 46.38 GB a card. At a 0.9 memory fraction the budget leaves 32.28 GB a card after weights, about 718K tokens of FP8 cache at the derived rate; SGLang's actual pool on this layout is 340,544 cache slots a GPU, and it rates the node's active context at about 256K to 320K tokens. Plan on the framework's numbers, not the ceiling: the gap is activations, indexer state, the second cache bank and the runtime, and it is more than half the theoretical room."
+        ],
+        [
+          "BF16 anywhere:",
+          "1,507.98 GB divides to 188.50 GB a card across eight 288 GB cards, which fits by memory on an 8× B300 node (rent $74.32/hr at RunPod Secure, checked Dec 24, 2026) and fits nowhere smaller — a four GB300 tray totals 1,152 GB and cannot hold it at all. No recipe in either framework names the BF16 checkpoint as a serving route today, so that fit is arithmetic, not a route. The BF16 build is a fine tuning and conversion source, not a serving download, until a framework says otherwise."
+        ],
+        [
+          "The 4 bit catalogue figure, for the record:",
+          "our model page lists a nominal 377 GB at 4 bits, which is the parameter count halved and nothing more. No official 4 bit checkpoint exists. The real low precision routes are Z.ai's FP8 build and RadixArk's 466.20 GB NVFP4 build, and they are not the same size or the same provenance."
+        ]
+      ]
+    },
+    {
+      "heading": "The serving routes, and which ones have actually been run",
+      "intro": "Four frameworks are named on the model card — SGLang, vLLM, TokenSpeed and Transformers — and the two with real recipe pages tell an unusually honest story about their own state, if you read the badges. Both need dedicated day 0 containers. Neither has a released version that serves this model.",
+      "cols": [
+        "Route",
+        "Status",
+        "What the record says"
+      ],
+      "rows": [
+        [
+          "vLLM — the recipe is the install",
+          "No released version; dedicated glm54 images; the AMD layout is the one vLLM marks run on real hardware",
+          "vLLM — the recipe is the install. The recipe page states it plainly: no vLLM release supports GLM-5.4 yet. Serving runs from the dedicated images, vllm/vllm-openai:glm54 on NVIDIA and vllm/vllm-openai-rocm:glm54 on AMD. Its prerequisites name exactly three setups for the 780 GB of MXFP8 weights: one four GPU GB300 tray at TP4, one eight GPU B300 node at TP8, or one eight GPU MI350X or MI355X node. The AMD layout is the one vLLM marks as run on real hardware, at DP8 with expert parallelism: VLLM_USE_RUST_FRONTEND=1 VLLM_ROCM_USE_AITER=1 vllm serve zai-org/GLM-5.4 \\ --data-parallel-size 8 \\ --enable-expert-parallel \\ --attention-backend ROCM_AITER_MLA_SPARSE \\ --kv-cache-dtype fp8 \\ --speculative-config '{\"method\":\"mtp\",\"num_speculative_tokens\":3,\"use_local_argmax_reduction\":false}' \\ --tool-call-parser glm47 \\ --enable-auto-tool-choice \\ --reasoning-parser glm47 vLLM's cache choices differ by vendor: on Blackwell the cache runs as NVFP4 (nvfp4_ds_mla) on FlashInfer's sparse MLA kernels, which halves the cache figures in the memory section; on AMD it runs as FP8 on AITER. The built in MTP layer works as the speculative draft in both. Ascend support exists and is labelled experimental by vLLM itself."
+        ],
+        [
+          "SGLang — the wider map, with badges",
+          "60 of 81 recipes run and passed on a pre release build; 21 Not Verified",
+          "SGLang — the wider map, with badges. The dedicated images are lmsysorg/sglang:glm-5.4 and lmsysorg/sglang-rocm:glm-5.4. The cookbook covers 81 recipes across 11 hardware choices and marks 60 as run and passed and 21 as Not Verified, with the passes recorded against a pre release SGLang build. Passed, on the real weights: 8× B300 (all 18 MXFP8 and NVFP4 recipes), four GPU and two tray GB300 (all 24), 8× H200 on the FP8 checkpoint (3 of 3, including the full GSM8K run), plus TPU and T-Head hardware this guide does not price. Not Verified: the B200, GB200 and H100 starters, and the MI350X and MI355X recipes in SGLang's own selector — the same AMD cards vLLM has run. A typical Blackwell launch is short, because the image resolves this model's defaults itself: docker run --rm --gpus all --ipc=host --shm-size 32g \\ -p 30000:30000 \\ lmsysorg/sglang:glm-5.4 \\ python3 -m sglang.launch_server \\ --model-path zai-org/GLM-5.4 \\ --tp 4 \\ --trust-remote-code What the badges mean for a renter: on B300, GB300 and H200, you are renting hardware a framework team has already brought this model up on, command lines and failure modes included. On B200, GB200, H100 and (under SGLang) the AMD cards, you are the test run. Budget setup time accordingly, and do not sign a long rental on an unverified layout before a short one has booted the model."
+        ],
+        [
+          "Transformers and TokenSpeed",
+          "Named on the card; no node layout or throughput published",
+          "Transformers and TokenSpeed are named on the card with documentation links, and the checkpoint ships its own modelling code — both frameworks' recipes load it, so --trust-remote-code is part of serving this model today, a trust decision about Z.ai's repository stated plainly. Neither page publishes a node layout or a throughput for the full model, and this guide prices nothing on them."
+        ]
+      ],
+      "after": "One operational warning worth the rent: SGLang notes that a cold JIT cache makes the first request past 512K tokens pause for a one time kernel compilation, and cold FlashInfer autotuning adds about five to eight minutes at first start. On a node costing $28.72 to $74.32 an hour, warm the server before you measure anything, and before you show it to a customer."
+    },
+    {
+      "heading": "What it costs: rent, and the speed a node has to beat",
+      "intro": "Node rents from the board snapshot checked Dec 24, 2026 (cheapest offer per card for each route, with the carried Community figures flagged in the table above; monthly = hourly × 730):",
+      "cols": [
+        "The figure",
+        "The arithmetic"
+      ],
+      "rows": [
+        [
+          "8× H200, FP8 checkpoint:",
+          "8 × $3.59 (RunPod Community) = $28.72/hr → $20,965.60/month. At the cheapest re read offer, 8 × $5.00 (Hyperstack) = $40.00/hr → $29,200.00/month."
+        ],
+        [
+          "4× GB300, MXFP8:",
+          "4 × $17.42 (Verda) = $69.68/hr → $50,866.40/month. Oracle OCI's tray is $72.00/hr → $52,560.00/month."
+        ],
+        [
+          "8× B300, MXFP8:",
+          "8 × $9.29 (RunPod Secure) = $74.32/hr → $54,253.60/month."
+        ],
+        [
+          "8× B200, MXFP8, memory fit only:",
+          "8 × $7.00 (Hyperstack) = $56.00/hr → $40,880.00/month."
+        ],
+        [
+          "16× H100 SXM, FP8, two nodes:",
+          "16 × $2.69 (RunPod Community) = $43.04/hr → $31,419.20/month."
+        ]
+      ],
+      "after": "Cost per million output tokens is not printed for any route, deliberately. Neither framework's recipe pages publish a throughput for GLM-5.4. SGLang's disaggregated serving section reports latency figures for one GB300 layout (a median 2.04 ms per output token at one request at a time), and latency at concurrency one is not a sustained output rate; turning it into a per token price would manufacture the one number this guide exists to get right. When a framework publishes a measured rate for this model, this page will print the division. Until then, the honest comparison is the one below. Monthly = hourly × 730, computed exactly. No cost per million tokens is printed for any self hosted route: neither framework has published a throughput for GLM-5.4 in its recipe pages, only latency datapoints from one disaggregated setup, and a per token figure built on those would be an estimate dressed as a measurement. This guide prints rent, the memory maths, and the speed a node would need instead. RunPod Community figures are carried in the Dec 24 snapshot, not re read that day; wherever a Community rate prices a route above, the cheapest re read alternative is printed beside it. Routes no documentation names are not priced: no A100 route exists for this model in either framework, and no single GPU route exists at all."
+    },
+    {
+      "heading": "The hosted break even, stated as a speed instead of a price",
+      "intro": "The hosted break even, stated as a speed instead of a price. Z.ai's own pricing page, read Dec 24, 2026, lists GLM-5.4 at $1.40 per 1M input tokens, $0.26 per 1M cached input, $4.40 per 1M output. A self hosted node pays its rent whether it answers or idles, so the question that decides the rental is: how fast must the node produce output, sustained around the clock, before its output costs less than $4.40 per million?",
+      "cols": [
+        "The figure",
+        "The arithmetic"
+      ],
+      "rows": [
+        [
+          "The speed each node must sustain",
+          "8× H200 node at $28.72/hr: $28.72 ÷ $4.40 × 1M ÷ 3,600 = about 1,813 output tokens a second, every second, just to draw level on output alone. At the re read Hyperstack rent of $40.00/hr the bar is about 2,525 a second. 4× GB300 tray at $69.68/hr: about 4,399 a second. 8× B300 node at $74.32/hr: about 4,692 a second."
+        ],
+        [
+          "One month of the H200 node, spent on the API instead",
+          "From the other side: the H200 node's monthly rent, $20,965.60, spent on the API instead buys about 4.76 billion output tokens, or about 14.98 billion input tokens, or any mix of the two at those rates, with cached input at $0.26 pulling the real bill down further on agent workloads that reuse context. Input cuts in the API's favour in a second way too: a self hosted node's rent already includes its input processing, but the bar above was set on output alone, the most generous possible framing for the node."
+        ],
+        [
+          "Verdict",
+          "Verdict: until a measured throughput exists, nobody can honestly tell you a self hosted GLM-5.4 token is cheaper or dearer than the API's. What the node buys today is known without that measurement: custody of a 754B flagship on your own rental, flat and predictable spend, your own concurrency and rate limits, a 1M context you control, and the right to fine tune. What it costs is also known: node money, from $20,965.60 a month up, for a model whose serving stack is four days old. If your reason is a cheaper token bill, wait for the benchmarks. If your reason is custody or capacity, the H200 node is the cheapest documented way in."
+        ]
+      ]
+    },
+    {
+      "heading": "Licence — the GLM-5.4 License, read in full",
+      "cols": [
+        "The licence",
+        "What it says"
+      ],
+      "rows": [
+        [
+          "The GLM-5.4 License — MIT in shape, with one large condition",
+          "The checkpoints ship under the GLM-5.4 License (tagged “other” on Hugging Face), © 2026 Z.AI, and the licence file is inside every repository, so this section quotes the operative text rather than a summary of it. The grant is MIT in shape: permission, free of charge, to use, copy, modify, merge, publish, distribute, sublicense and sell the Software — a defined term that covers the weights, parameters, configuration files, inference and training code and documentation — and to run, deploy and fine tune it and create derivative works. Two conditions ride on it. The copyright and permission notices must ride in all copies or substantial portions, and use must comply with applicable laws. The condition that matters is Clause 2, and it is narrower and stranger than a usage cap. It defines “Model as a Service” as giving a third party access to language model inference or fine tuning, for example via API, in a manner that lets that third party exercise meaningful control over the inputs, parameters or training data. It then excludes two things from the definition: end user products with model capabilities solely embedded within specific features or harnesses, and mere relaying of requests to models hosted by others. If the Licensee or any of its affiliates operates a Model as a Service business, and the aggregate revenue of the Licensee and its affiliates exceeds 1 billion US dollars (or the equivalent in other currencies) in total over any consecutive 12 months, the Licensee must pass Z.AI's security review before using the Software or its derivative works for any commercial purpose. The scope and method of the review are reasonably determined by Z.AI. Questions go to glmlicense@z.ai."
+        ],
+        [
+          "The trigger — total revenue of the licensee and its affiliates, gated on operating a MaaS business",
+          "Read it the way a renter has to. The trigger is not your GLM-5.4 revenue, and it is not your inference revenue: it is the total revenue of you and your affiliates, gated only on you operating a MaaS business at all. A large company that exposes GLM-5.4 inference to customers who control inputs or parameters crosses into review territory on the strength of its whole group's turnover. A small hoster does not, at any GLM-5.4 volume. A company that embeds the model inside its own product's features, where customers never control the model, is carved out by the definition itself. Internal use, research, fine tuning for your own products and ordinary commercial deployment carry no review, no fee and no reporting duty anywhere in the text."
+        ],
+        [
+          "The threshold already moved once — $10 billion cut to $1 billion on release day",
+          "One more fact belongs in this section, because it changed while the ink was wet: the threshold was $10 billion in the licence as first committed on release day, Dec 23, 2026, and a licence update at 15:32 UTC that same day cut it tenfold to $1 billion, read first hand in the repository's own history by this desk. The direction of travel is the point. Z.ai has already tightened this clause once, on day one, and the review's scope is whatever Z.AI reasonably determines. If your business plan depends on the current wording, archive the licence file with your download and re read it at every model update. The warranty position is the usual one: the Software and any output from it are provided as is, without warranty of any kind, and Z.AI and its affiliates accept no liability arising from use."
+        ]
+      ]
+    }
+  ],
+  "licenceTitle": "How we check",
+  "licenceBody": "The repositories: zai-org/GLM-5.4 (revision e123c583), zai-org/GLM-5.4-BF16 (revision a546af7b) and zai-org/GLM-5.4-FP8 on Hugging Face — file trees and byte totals via the API, config.json, safetensors parameter metadata, README and the GLM-5.4 License, read Dec 24, 2026. The NVFP4 build is RadixArk/GLM-5.4-NVFP4, same route, same date. Serving: the vLLM recipe for GLM-5.4 (published Dec 22, updated Dec 23, 2026) — prerequisites, hardware layouts, the verified AMD run and its cache figures — and the SGLang cookbook for GLM-5.4 (updated Dec 24, 2026) — the recipe badges, the hardware coverage table, cache pool sizes and context ratings, read Dec 24, 2026. Hosted price: Z.ai's API pricing page — GLM-5.4 at $1.40 input, $0.26 cached input, $4.40 output per 1M tokens — and the GLM-5.4 overview for context, output limits and sampling defaults, read Dec 24, 2026. Rental prices: GPUJournal's board snapshot, checked Dec 24, 2026 — Verda GB300 $17.42, RunPod Secure B300 $9.29, Hyperstack B200 $7.00 and H200 $5.00, RunPod Community H200 $3.59 and H100 SXM $2.69 (Community figures carried in that snapshot, not re read on the day), Oracle OCI GB300 $72.00 per four GPU node, per GPU per hour unless stated. Monthly = hourly × 730. The release: our news story, Z.ai releases GLM-5.4's open weights (Dec 23, 2026), and the model page, GLM-5.4 in the catalogue. What could not be verified is printed as such in the text: any throughput for this model on any hardware (none published by either framework), the active parameter count (the two frameworks publish different figures, 32B and about 42B, and this guide uses neither), and any serving route for the BF16 checkpoint (none documented). Every other figure in this guide traces to a record listed above and read on Dec 24, 2026.",
+  "honestyTitle": "Honest negatives",
+  "honestyNote": "Day 0 means day 0. The weights landed Dec 23, 2026. No released version of vLLM or SGLang serves this model; both routes run dedicated glm54 containers, and SGLang's passes were recorded on a pre release build of itself. Expect the images, the flags and the recipes to move under you in the first weeks, and expect to retest after every update. There is no published speed. No throughput figure exists for GLM-5.4 on any hardware in either framework's public pages — no tokens per second, no benchmark table, only latency datapoints from one disaggregated layout. Every sizing decision in this guide is therefore a memory decision. Anyone selling you a GLM-5.4 deployment on a cost per token basis today is working from an estimate they have not shown you. The context is not the same size on every route. The full 1M window is demonstrated on Blackwell. On the cheapest route, the H200 node, SGLang rates active context at about 256K to 320K tokens and holds 340,544 cache slots a GPU. A renter who needs genuine million token sessions and rents the H200 node for its price will find the ceiling in production, not in the brochure. Two of the five priced routes have never been run by anyone in the record. The B200 node fits by memory and is labelled Not Verified by the only framework that lists it; the two node H100 route is a starter with the same label. The routes with runs behind them are the H200 node, the GB300 tray and the B300 node, and two of those three are the expensive ones. The BF16 checkpoint is a trap for the unwary. It is the build a search result will offer you first, it is 1,508.01 GB, it does not fit the four GB300 tray the launch coverage talks about, and no framework recipe names it as a serving route. Download the build your cards and your framework actually name: MXFP8 for Blackwell and AMD, FP8 for Hopper. Thinking cannot be switched off. The chat template always opens a thinking block; the control you get is reasoning_effort at low, high or max. On a model whose maker warns it can fall into long marathon thinking loops, your output token bill, hosted or self hosted, is partly a settings decision. Price your workload at the effort level you will actually run. The maker's headline claim is unmeasured. Intelligence comparable to 2T to 3T parameter models is Z.ai's claim, with no benchmark table on the card and no independent evaluation of the full model in hand. The frameworks' GSM8K passes check that serving works. They do not check that the model is what the launch says it is.",
+  "exits": [
+    [
+      "Compare prices",
+      "#/board"
+    ],
+    [
+      "The release story — Z.ai releases GLM-5.4's open weights",
+      "#/story/z-ai-glm-5-4-open-weights-dec-23"
+    ],
+    [
+      "The model page for GLM-5.4",
+      "#/model/glm-5-4"
+    ]
+  ],
+  "related": [
+    "deploy-zaya1-5-8b-diffusion",
+    "deploy-ling-3-2-flash",
+    "deploy-qwen4-35b-a3b"
+  ]
 }
 ];
 var FIND_RANKED = {
