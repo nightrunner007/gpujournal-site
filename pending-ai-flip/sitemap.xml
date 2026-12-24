@@ -331,6 +331,7 @@
   <url><loc>https://gpujournal.ai/guide/deploy-ling-3-2-flash</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://gpujournal.ai/guide/disaggregated-inference-priced</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://gpujournal.ai/guide/deploy-zaya1-5-8b-diffusion</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://gpujournal.ai/guide/deploy-glm-5-4</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://gpujournal.ai/story/amd-mi450x-launch-nov-12</loc><lastmod>2026-11-12</lastmod></url>
   <url><loc>https://gpujournal.ai/story/inkling-2-small-weights-nov-12</loc><lastmod>2026-11-12</lastmod></url>
   <url><loc>https://gpujournal.ai/story/sglang-consortium-nov-12</loc><lastmod>2026-11-12</lastmod></url>
@@ -515,4 +516,9 @@
 <url><loc>https://gpujournal.ai/story/z-ai-glm-5-4-open-weights-dec-23</loc><lastmod>2026-12-23</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
 <url><loc>https://gpujournal.ai/story/tencent-hy4-1-flash-open-weights-dec-24</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
 <url><loc>https://gpujournal.ai/model/hy4-1-flash</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://gpujournal.ai/story/ant-agent-venus-open-weights-dec-23</loc><lastmod>2026-12-23</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://gpujournal.ai/story/vllm-mobius-1-open-decision-model-dec-24</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://gpujournal.ai/model/agent-venus-125b-a6b</loc><lastmod>2026-12-23</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+<url><loc>https://gpujournal.ai/model/agent-venus-35b-a3b</loc><lastmod>2026-12-23</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+<url><loc>https://gpujournal.ai/model/mobius-1</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
 </urlset>
