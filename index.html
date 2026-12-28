@@ -10442,6 +10442,314 @@ var ARTICLES = [
     "deploy-ling-3-2-flash",
     "deploy-qwen4-35b-a3b"
   ]
+},
+{
+  "slug": "deploy-magi-2",
+  "hubSlug": "model-deployment",
+  "title": "Deploy MAGI-2 yourself: a 1,024 GB download, one card class that can hold it, and a licence that decides who may run it at all",
+  "excerpt": "MAGI-2 is Sand AI's audio and video generation model, released as downloadable weights on Dec 28, 2026. It makes a video and its stereo sound in one pass, from a text prompt, a first frame, or references. The safetensors metadata counts 482,259,460,480 parameters, and the transformer alone measures 965.09 GB in bf16 across 41 files; with its text encoder, its two VAEs and its video decoder, the working download is about 1,024.5 GB. Sand AI's own minimum is eight GPUs with about 240 GB of memory each, and its README states plainly that 80 GB and 141 GB cards cannot hold the weights. On the board we check daily, exactly one card class clears that bar, the 288 GB Blackwell generation, and the cheapest qualifying node is eight B300s at RunPod Secure, $9.29 per GPU per hour, $74.32 an hour, $54,253.60 a month (checked Dec 28, 2026). Then the licence speaks, and it speaks first in this guide for a reason: under the MAGI Model Community License Agreement v1.0, any use by a for-profit organization, internal evaluation included, is Commercial Use and needs a separate written licence from Sand AI before it happens. For most commercial readers, the rental maths below is the price of a research project they are not yet allowed to run as a business.",
+  "publishedDate": "2026-12-28",
+  "readMinutes": 27,
+  "cta": [
+    [
+      "Compare GPU prices across every provider",
+      "#/board"
+    ],
+    [
+      "The model page for MAGI-2",
+      "#/model/magi-2"
+    ]
+  ],
+  "ctaClosing": true,
+  "tldr": [
+    {
+      "label": "8× B300 — the cheapest qualifying node (Sand AI's own inference code, bf16)",
+      "vram": "RunPod Secure · B300",
+      "bestFit": "The documented shape at the lowest rent on the board. Each 288 GB card clears Sand AI's stated peak of about 195 GB, and its worst stated peak of about 233 GB on a 30 second 720p clip, with room to spare. This is the node the rest of the guide prices first.",
+      "price": "$74.32/hr · $54,253.60/mo"
+    },
+    {
+      "label": "8× B300 — the same node, second and third quotes (Sand AI's own inference code, bf16)",
+      "vram": "Nebius · Hyperstack · B300",
+      "bestFit": "Nebius at $76.00 an hour excludes VAT, so its real gap over RunPod Secure is wider than $1.68 an hour wherever VAT applies. Hyperstack at $80.00 an hour is the third quote. All three rates were re read on Dec 28, 2026.",
+      "price": "$76.00 · $80.00/hr · $55,480.00 · $58,400.00/mo"
+    },
+    {
+      "label": "8× B300 — the rate behind the $120 headline (Sand AI's own inference code, bf16)",
+      "vram": "Verda · B300",
+      "bestFit": "Verda cut its B300 rate from $15.15 to $15.00 on Dec 28, 2026, and $120.00 an hour is the figure that follows from it. It is a real rate, re read on the day, and it is $45.68 an hour more than the cheapest qualifying node on the same board. Oracle OCI lists the same $15.00 per GPU, a $120.00 node, but that figure is carried in the Dec 28 snapshot rather than re read that day; the re read Verda rate beside it is identical.",
+      "price": "$120.00/hr · $87,600.00/mo"
+    },
+    {
+      "label": "8× GB300 — fits per card, wrong shape on the board (Sand AI's own inference code, bf16)",
+      "vram": "Verda · GB300",
+      "bestFit": "Each GB300 has the same 288 GB as a B300, so the memory maths clears. The shape is the problem: the board's GB300 offers are four GPU trays at $69.00 an hour each, and Sand AI's launch command is a single node of eight GPUs under one torchrun. Two trays means multi-node changes the repository does not document. Priced because renters will ask; flagged because nobody in the record has published this model running across two trays. Oracle OCI lists GB300 at $18.00 per GPU, carried in the snapshot, which would make eight cards $144.00 an hour.",
+      "price": "$138.00/hr · $100,740.00/mo"
+    },
+    {
+      "label": "8× MI350X or MI355X — the memory fits, the code does not go there (no documented route)",
+      "vram": "No board offer",
+      "bestFit": "The AMD cards carry 288 GB and clear the memory bar, but Sand AI's stack is CUDA from end to end: PyTorch 2.9 with CUDA 13.0, FlashAttention, and a Docker image built on NVIDIA's PyTorch image. No ROCm route is documented anywhere in the release, and our board carries no MI350X or MI355X offer in the Dec 28 snapshot. Named, not priced.",
+      "price": "Not priced — no board offer"
+    },
+    {
+      "label": "Everything else on the board — does not qualify (B200, H200, H100 and below)",
+      "vram": "192 GB and under",
+      "bestFit": "Sand AI's stated peak is about 195 GB on the first GPU, which already exceeds a B200's 192 GB before the 233 GB long clip peak is reached. Its README states that 80 GB and 141 GB cards cannot hold the weights, which closes the H100 and the H200. There is no smaller route, no single GPU route, and no quantised checkpoint to shrink into one: the release ships bf16 only. The memory section shows the arithmetic card by card.",
+      "price": "—"
+    },
+    {
+      "label": "Hosted API — Sand AI's own route (none published with this release)",
+      "vram": "Sand AI · hosted API",
+      "bestFit": "Nothing in the model card or the inference repository offers a hosted MAGI-2 API or a price for one, so there is no hosted figure to compare the rent against, and this guide invents none. A hosted offering would in any case be a commercial use of the model, which is Sand AI's to license, not a renter's to assume.",
+      "price": "None published"
+    }
+  ],
+  "metricTitle": "The short answer",
+  "metricBody": "If you are inside the licence, a non-profit researcher, a teacher, a personal creator or a non-profit open source project, rent the 8× B300 node at RunPod Secure, $74.32 an hour, $54,253.60 a month (checked Dec 28, 2026). It is the only node shape Sand AI documents, on the only card class on the board whose memory clears Sand AI's stated peaks, at the lowest B300 rent we check. Nebius at $76.00 an hour before VAT and Hyperstack at $80.00 an hour are the second and third quotes for the same node. Treat the $120.00 an hour Verda and Oracle OCI figure as the top of the ladder, not the price of entry. Treat the GB300 at $138.00 an hour as a shape experiment, not a route, until someone publishes this model running across two four GPU trays. And if you are a for-profit organization, stop at the licence section: the honest short answer is that there is no rental decision to make until Sand AI answers an email to opensource@sand.ai with a written commercial licence, because evaluation itself is the use the licence reserves.",
+  "datedTables": [
+    {
+      "heading": "The launch framing, judged",
+      "intro": "Each headline claim was checked against the repositories before a word was priced.",
+      "cols": [
+        "The claim",
+        "The verdict"
+      ],
+      "rows": [
+        [
+          "“482B parameters” — it checks out.",
+          "The safetensors metadata counts 482,259,460,480, of which 481,975,861,248 are stored in bf16 and 283,599,232 in fp32. The maker's number survives counting almost exactly."
+        ],
+        [
+          "“About 27B active per token” — the maker's figure, not a counted one.",
+          "The architecture makes it plausible, 36 of the 40 layers are mixture-of-experts layers with 8 of 256 experts active per token, but the metadata counts stored parameters, not active ones, and no framework has published an independent figure. This guide prints it as Sand AI's claim and builds nothing on it."
+        ],
+        [
+          "“Open weights” — downloadable, yes; open in the licence sense, no.",
+          "The August Preview of this model line shipped under Apache 2.0. This release ships under the MAGI Model Community License Agreement v1.0, which reserves every commercial use. The word open in the launch coverage describes the download, not the rights."
+        ],
+        [
+          "“Runs on eight GPUs” — true, and the GPUs are the expensive kind.",
+          "Eight is the count; about 240 GB each is the requirement, and that second half of the sentence is the one that prices the rental."
+        ]
+      ]
+    },
+    {
+      "heading": "What you are actually downloading — the repositories' file trees and safetensors metadata, read Dec 28, 2026",
+      "intro": "From the repositories' file trees and safetensors metadata, read Dec 28, 2026. Sizes are measured from the repositories themselves where a measurement exists, and marked as the maker's stated size where it does not:",
+      "cols": [
+        "The fact",
+        "The detail"
+      ],
+      "rows": [
+        [
+          "The count:",
+          "482,259,460,480 parameters — 482.26 billion. In the checkpoint as shipped, 481,975,861,248 parameters are stored as bf16 and 283,599,232 as fp32. The architecture behind the count, from the model card: 40 layers with a hidden size of 6,144; layers 2 to 37 are mixture-of-experts layers with 256 experts each, 8 of them active per token; the first two and the last two layers are dense. Video, audio and text tokens share one sequence on a common time axis, which is how one model writes the picture and the sound together. Sand AI states about 27B parameters active per token; that figure is the maker's, printed as such."
+        ],
+        [
+          "The transformer download, measured:",
+          "the weights repository totals 965,086,286,966 bytes of safetensors — 965.09 GB, across 42 safetensors files: the transformer in 41 shards named model-00001-of-00041 to model-00041-of-00041, plus one small file of audio latent statistics the model normalizes its audio latents with. The rest of the repository is the index, the licence, a notice file and the card, kilobytes against 965 GB. One precision ships: bf16. There is no fp8 build, no int4 build and no GGUF in the release, and the licence section below explains why a quantised copy you make yourself is a Derivative Model under this licence, with the same non-commercial fence around it."
+        ],
+        [
+          "The components, from four other repositories:",
+          "MAGI-2 does not run from the big download alone. Its video decoder ships separately as sand-ai/MAGI-2-TurboVAED, measured at 428,501,176 bytes — 0.43 GB, 107,122,892 fp32 parameters, and it is the decoder used by default. The text encoder is Qwen's Qwen3.5-27B, whose repository storage measures 55,575,830,414 bytes — 55.58 GB; Sand AI's stated size for it is 56 GB, and the measurement agrees. The video VAE is a single file from Wan-AI's Wan2.2-TI2V-5B, stated by Sand AI at 2.8 GB, and the audio VAE is a single file from earlab's EAR_VAE, stated at 0.6 GB; those two are single files inside larger repositories and are printed at the maker's stated sizes. The text encoder and the VAEs are under their own authors' licences, not Sand AI's."
+        ],
+        [
+          "The working total:",
+          "965.09 GB of transformer, 0.43 GB of decoder, 55.58 GB of text encoder, 2.8 GB of video VAE and 0.6 GB of audio VAE come to about 1,024.5 GB before the code repository, its Docker image and your output directory. Budget at least 1.1 TB of fast local disk on the node, because the checkpoint directory and the mounted image sit beside the working set, and a node that fills its disk mid-download has rented you an expensive wait."
+        ],
+        [
+          "The job it does:",
+          "text to video, image to video from a first frame, and reference to video from supplied images, videos and audio, generated directly at 540p or 720p, at 25 or 12.5 frames per second, with stereo audio at 44.1 kHz, in 16 denoising steps without classifier-free guidance. There is no separate upscaling or frame interpolation stage; the clip is generated at the size it is saved at. Clip length is set in seconds, 10 by default, and references are capped at 50 images, 10 videos and 10 standalone audios per request. Quality claims for the output are Sand AI's own and are not assessed here; what this guide assesses is what it costs to run and who is allowed to."
+        ],
+        [
+          "Licence: the MAGI Model Community License Agreement v1.0.",
+          "The full read is in the licence section below. The short version is the one that shapes this whole guide: non-commercial use is granted, every commercial use needs Sand AI's separate written licence first, and the weights and their outputs may not be used to train other models."
+        ]
+      ]
+    },
+    {
+      "heading": "The memory maths: 965 GB of weights that behave like 1,168 GB",
+      "intro": "Start with the division a renter does first, and then with why Sand AI's own figures override it. The transformer is 965.09 GB in bf16. Divided evenly across the eight GPUs of the documented layout, that is 120.64 GB a card, a figure that looks, for one moment, like it might squeeze onto a 141 GB H200. Sand AI's requirements close that door twice. The README of the inference repository states that every GPU holds about 146 GB of weights in bf16, which is 1,168 GB held across the node against 965.09 GB of transformer, because the layout is not an even split: each GPU carries its share of the transformer and the pipeline's working components, and the first GPU additionally holds the text encoder and the VAEs, encodes the prompt and the media, and decodes the finished clip. The same page then states the peaks: about 195 GB, reached on the first GPU while the text encoder runs, and, only on long 720p clips, up to about 233 GB for a 30 second clip at 25 frames per second. Its floor follows from those numbers: 8 GPUs with about 240 GB of memory each. Plan on the maker's figures, not the even split. The gap between them is the difference between a node that boots and a node that dies on its first long clip.",
+      "cols": [
+        "The figure",
+        "The maths"
+      ],
+      "rows": [
+        [
+          "The transformer: 965,086,286,966 bytes:",
+          "= 965.09 GB, bf16 only."
+        ],
+        [
+          "Even split across 8 GPUs:",
+          "120.64 GB a card. Sand AI's held figure: about 146 GB a card. Use the maker's."
+        ],
+        [
+          "Peaks, as stated by Sand AI:",
+          "about 195 GB on the first GPU in ordinary runs; about 233 GB on a 30 second 720p clip at 25 fps. Stated requirement: about 240 GB a card."
+        ]
+      ],
+      "after": "Set against the cards: a 288 GB B300 or GB300 clears the worst stated peak with 55 GB to spare. A 192 GB B200 fails the ordinary peak by 3 GB and the long clip peak by 41 GB. A 141 GB H200 cannot hold even the 146 GB held figure, and Sand AI names it directly: “GPUs with 80 GB or 141 GB cannot hold the weights.” An 80 GB H100 fails every line of the table."
+    },
+    {
+      "heading": "Set against the cards",
+      "intro": "Card by card, against the board we check:",
+      "cols": [
+        "The card",
+        "The fit"
+      ],
+      "rows": [
+        [
+          "B300, 288 GB — qualifies.",
+          "The only board card that clears the stated requirement of about 240 GB, the ordinary peak of about 195 GB and the long clip peak of about 233 GB, all with headroom. Eight of them hold 2,304 GB in total against a working set of about 1,024.5 GB of downloads and about 1,168 GB of held weights. This is the card the maker's minimum describes, whether or not it names it."
+        ],
+        [
+          "GB300, 288 GB — qualifies on memory, not on shape.",
+          "The same 288 GB per card clears every figure above. The documented run is one node of eight GPUs under a single torchrun --nproc_per_node=8; the board's GB300 offers are four GPU trays. Memory is not the obstacle. The obstacle is that the release documents no multi-node layout, and two trays are two nodes."
+        ],
+        [
+          "MI350X and MI355X, 288 GB — qualify on memory, no route in the code.",
+          "Sand AI's stack is CUDA software: PyTorch 2.9 with CUDA 13.0, FlashAttention 2.7.4 or later, cuDNN 9.15 or later, and a Docker image built on NVIDIA's PyTorch container. Nothing in the card or the code repository documents an AMD run. If you hold these cards, you are porting, not deploying."
+        ],
+        [
+          "B200, 192 GB — fails by 3 GB, then by 41 GB.",
+          "This is the near miss renters will talk themselves into, so the arithmetic deserves its own line. The held figure of about 146 GB fits a 192 GB card. The ordinary peak of about 195 GB does not: it exceeds the card by about 3 GB, and the long 720p peak of about 233 GB exceeds it by about 41 GB. A B200 node would run short clips until the day it met a long one or a text encoder pass at the wrong moment, and then it would stop. Not a route."
+        ],
+        [
+          "H200, 141 GB and H100, 80 GB — fail at the first line.",
+          "Both are below the 146 GB held figure before any peak is considered, and Sand AI's README says so in words. No split across more cards rescues them in the documented layout, because the layout is fixed at eight GPUs and the per GPU hold does not shrink when the node grows; the repository documents no 16 GPU layout at all."
+        ],
+        [
+          "The catalogue figure, for the record:",
+          "a 482B model at 4 bits would nominally be about 241 GB, and no such checkpoint exists in this release. The only precision Sand AI ships is the bf16 build measured above. Any smaller MAGI-2 download offered anywhere is somebody's Derivative Model, and the licence fences those to non-commercial use as well."
+        ]
+      ]
+    },
+    {
+      "heading": "The serving route: Sand AI's own code, and nothing else yet",
+      "intro": "There is exactly one documented way to run MAGI-2 today, and it is the maker's. The inference code is plain PyTorch with FlashAttention, published in Sand AI's own repository, and the launch is a single command on a single eight GPU node. No vLLM recipe, no SGLang cookbook page and no other framework documentation for this model exists in the release material, and this guide prices nothing on a framework that has not published a route. What the maker's route asks for, from its README, read in full:",
+      "cols": [
+        "Route",
+        "Status",
+        "What the record says"
+      ],
+      "rows": [
+        [
+          "Sand AI's own inference code — the only documented route",
+          "Maker's repository, README read in full Dec 28, 2026",
+          "The environment: PyTorch 2.9 with CUDA 13.0, flash-attn 2.7.4 or later, cuDNN 9.15 or later, with a warning that older cuDNN runs the VAEs' bf16 3D convolutions out of memory, and transformers==5.17.0 for the text encoder. Sand AI ships a Dockerfile built on nvcr.io/nvidia/pytorch:25.10-py3 and a built image on Docker Hub as sandai/magi-2. The image holds dependencies only; the code and the weights are mounted at run time. The memory settings are part of the route: the image sets PYTORCH_ALLOC_CONF=expandable_segments:True and turns NCCL's NVLink SHARP off (NCCL_ALGO=^NVLS, NCCL_NVLS_ENABLE=0), because SHARP reserves extra memory on every GPU and the published memory figures were measured without it. Run outside the image and you set those three yourself, or your peaks are not the peaks in the memory section."
+        ],
+        [
+          "The downloads and the launch command",
+          "From the repository README",
+          "The downloads land in a ckpt/ directory in five pieces, exactly as the download section lists them: pip install huggingface_hub hf download sand-ai/MAGI-2 --local-dir ckpt/base hf download sand-ai/MAGI-2-TurboVAED --local-dir ckpt/turbo_vae hf download Qwen/Qwen3.5-27B --local-dir ckpt/text_encoder hf download Wan-AI/Wan2.2-TI2V-5B Wan2.2_VAE.pth --local-dir ckpt/vae hf download earlab/EAR_VAE pretrained_weight/ear_vae_44k.pyt --local-dir ckpt/ear_vae The run is one command per clip, or one load for a batch through a samples file. Image to video, the repository's own example: torchrun --nproc_per_node=8 inference/pipeline/entry.py \\ --image assets/sample_000.jpeg --prompt-file assets/sample_000.txt --output output/"
+        ],
+        [
+          "How it runs, and the knobs that change the bill",
+          "Maker's description",
+          "How it runs, in the maker's description: every GPU holds its share of the transformer and runs every denoising step. The first GPU also holds the text encoder and the VAEs: it encodes the prompt and the media, broadcasts the conditions, and after the last step decodes the video and the audio and writes the mp4, H.264 video with AAC audio at 44.1 kHz. Between requests the text encoder sits in host memory and comes onto the GPU only to encode, which is why the first GPU carries the peak. A batch passed with --samples loads every model once. The knobs that change your bill: resolution defaults to 720p, frame rate to 25, length to 10 seconds. On the same clip length, 540p has about half the video tokens of 720p, and 12.5 fps half those of 25 fps, so either one roughly halves the cost of a denoising step, in Sand AI's own words, while the memory taken by the weights stays the same. The default video decoder is the TurboVAED build; the Wan2.2 VAE can decode instead and is slower. Prompts without references can be rewritten first by an LLM through any OpenAI-compatible endpoint, Sand AI's default being a Gemini endpoint, and --no-enhance skips it; requests with references always use the prompt as given."
+        ]
+      ],
+      "after": "What is not published: a generation time. Not for a 10 second clip, not for any clip, at any resolution, anywhere in the card or the code repository. There is no seconds per clip figure to divide a rent by, and the cost section below is written around that absence rather than over it."
+    },
+    {
+      "heading": "What it costs: rent, and nothing dressed up as a per clip price",
+      "intro": "Node rents from the board snapshot checked Dec 28, 2026 (monthly = hourly × 730; Nebius excludes VAT; Oracle OCI figures carried in that snapshot rather than re read on the day, with the re read alternative printed beside them):",
+      "cols": [
+        "The figure",
+        "The arithmetic"
+      ],
+      "rows": [
+        [
+          "8× B300, RunPod Secure:",
+          "8 × $9.29 = $74.32/hr → $54,253.60/month. The cheapest qualifying node on the board."
+        ],
+        [
+          "8× B300, Nebius:",
+          "8 × $9.50 = $76.00/hr → $55,480.00/month, excluding VAT."
+        ],
+        [
+          "8× B300, Hyperstack:",
+          "8 × $10.00 = $80.00/hr → $58,400.00/month."
+        ],
+        [
+          "8× B300, Verda:",
+          "8 × $15.00 = $120.00/hr → $87,600.00/month. Verda's rate was cut from $15.15 on Dec 28, 2026, the day this guide was drafted."
+        ],
+        [
+          "8× B300, Oracle OCI:",
+          "$15.00 per GPU as an eight GPU node at $120.00/hr → $87,600.00/month. This rate is carried in the Dec 28 snapshot, not re read that day; Verda's re read rate is the same $15.00, so the carried figure changes no decision in this guide."
+        ],
+        [
+          "8× GB300, Verda, two trays:",
+          "8 × $17.25 = $138.00/hr → $100,740.00/month, priced per GPU from the four GPU tray rate of $69.00 an hour, with the multi-node caveat from the table above. Oracle OCI lists GB300 at $18.00 per GPU, carried in the snapshot, or $144.00 an hour for eight cards; Verda's re read $17.25 is the cheaper quote either way."
+        ]
+      ],
+      "after": "Cost per clip is not printed for any route, deliberately. A per clip price is a rent divided by a generation time, and no generation time for MAGI-2 has been published by Sand AI or measured by any framework in the public record this guide can cite. The honest sentence is the shorter one: the node costs $74.32 an hour at the cheapest qualifying rate, it generates at whatever speed Sand AI's PyTorch pipeline manages on eight B300s, and until somebody publishes a timed run, every cost per second of MAGI-2 video you are quoted is an estimate whose workings you have not been shown. When a timed run exists, this page will print the division. What the rent buys, and what it does not. For a reader inside the licence, the node buys the largest downloadable audio and video model this desk has measured, run on your own rental, at a flat and predictable spend, with your own queue and your own rate limits, and the right to fine tune it, quantise it and build derivatives of it for non-commercial purposes. It does not buy a business. The licence section below is not fine print under this one; it is the gate in front of it, and it is why this guide's verdict splits by reader instead of by budget. Monthly = hourly × 730, computed exactly. No cost per clip, per second of video or per generation is printed for any route: Sand AI publishes no generation time for this model in the card or the code repository, and no serving framework has published one either, so a per clip figure would be an estimate dressed as a measurement. This guide prints rent and memory maths, and says what is missing. Oracle OCI figures are carried in the Dec 28 snapshot, not re read that day; wherever an OCI rate appears above, the cheapest re read alternative is printed beside it. Every other rate in the table was re read on Dec 28, 2026."
+    },
+    {
+      "heading": "Licence — the MAGI Model Community License Agreement v1.0, read in full",
+      "intro": "Read the licence before the prices. The weights are downloadable by anyone, and the download is not the permission. Section II.1 of the MAGI Model Community License Agreement v1.0 grants its rights “in each case for non-commercial purposes.” Section I.6 defines Commercial Use to include “any use by a for-profit organization, including internal technology selection, research and development, training and evaluation,” and closes the definition with the sentence that removes every doubt: “All of the foregoing constitute Commercial Use regardless of whether fees are actually charged, revenue is received or a profit is realized.” Section III.1 then requires a separate written commercial licence, obtained in advance, “without any threshold based on revenue, number of users, number of calls or scale of use.” A company that downloads MAGI-2 to evaluate it for a product has already crossed the line the licence draws, before it generates a single clip for a customer. The full read, with the training ban, the distribution conditions and the termination clause, is in the licence section below. Non-profit research, teaching, personal creative work and non-profit open source projects are the uses this licence actually grants, and for those readers the rest of this guide is the whole story. The weights, the inference code and the documentation ship under the MAGI Model Community License Agreement v1.0, licensor SANDAI PTE. LIMITED, tagged “other” on Hugging Face with the name magi-model-community-license. The licence file sits inside the weights repository, and the file itself is dated December 29, 2026. This section quotes its operative text rather than summarising it, because on this licence the wording is the whole decision. The text encoder, the Wan2.2 VAE and the εar-VAE are separate works under their own authors' licences and are not governed by what follows.",
+      "cols": [
+        "The licence",
+        "What it says"
+      ],
+      "rows": [
+        [
+          "The grant — non-commercial purposes only (Section II.1)",
+          "The grant, Section II.1, is a “limited, non-exclusive, revocable, non-transferable, non-sublicensable, worldwide and royalty-free license to download, run, use, reproduce, modify, publicly display, demonstrate and distribute the Licensed Materials and create Derivative Models, and to generate, display and share Output, in each case for non-commercial purposes.” Every verb a deployer needs is in that sentence, and so is its fence. The licence grants no right to the MAGI or Sand AI names or marks beyond attribution and accurate identification of the source."
+        ],
+        [
+          "Commercial Use — any use by a for-profit organization, evaluation included (Section I.6)",
+          "The definition that does the work is “Commercial Use,” Section I.6. It covers use in products or services provided in the course of business, including related research and development; monetization through fees, advertising, referrals, commissions or bundled sales; providing Hosted Services to third parties; and “testing, evaluation, demonstrations or promotion for any of the foregoing purposes.” Then item (5) removes the last argument: “any use by a for-profit organization, including internal technology selection, research and development, training and evaluation, as well as use by others on behalf of, as commissioned by, or to meet the specific business needs of such an organization.” The definition closes: “All of the foregoing constitute Commercial Use regardless of whether fees are actually charged, revenue is received or a profit is realized.” What is left outside the definition is a short list: “personal learning, personal non-commercial creative activities, non-profit teaching, academic research, non-profit open-source research projects and internal evaluations that are independently conducted by non-profit organizations and that generate no revenue.” Read that list as the licence's actual grant population. If your organization is for-profit, nothing you do with this model is outside Commercial Use, including the afternoon you spend deciding whether it is any good."
+        ],
+        [
+          "Hosted Services — no free tier carve-out (Section I.7)",
+          "“Hosted Services,” Section I.7, is defined just as widely: “any form of service that enables a third party to access all or part of the functionality of the Licensed Materials through a website, application, API, SDK, plug-in, workflow or other remote means,” and “[s]uch services constitute Hosted Services regardless of whether fees are charged or model weights are delivered.” A free public demo of MAGI-2 run by a company is a hosted service and a commercial use. There is no free tier carve-out, no revenue threshold and no user count below which the licence relaxes."
+        ],
+        [
+          "The permission process — a separate written licence first (Section III.1)",
+          "The permission process, Section III.1: “Before engaging in any Commercial Use of the Licensed Materials (including Derivative Models) or Output, you must enter into a separate written commercial license agreement with us and obtain express authorization. This restriction applies without any threshold based on revenue, number of users, number of calls or scale of use.” Applications go to opensource@sand.ai. Sand AI decides “at our sole discretion” whether to grant a licence, whether to charge fees or royalties or require revenue sharing, and whether each activity, fine tuning, distribution, hosted services, sublicensing, needs its own authorization. One sentence in that section deserves its own emphasis for anyone planning around a sales cycle: “An application, negotiations, unilateral payment or the absence of a response does not constitute authorization.” Silence is not a yes, and an unanswered email leaves the fence exactly where it stood. Unauthorized Commercial Use is a material breach, and under Section III.3 a commercial licence that expires takes the use with it: you “shall immediately cease all Commercial Use undertaken under that license.”"
+        ],
+        [
+          "Derivatives and the training ban (Sections I.2 and V.2)",
+          "Derivatives and the training ban, Sections I.2 and V.2. A Derivative Model is anything made “by using the parameters, weights or source code of the Materials as a basis for continued training, fine-tuning, distillation, merging, pruning, quantization, format conversion or other similar processes,” and LoRA adapters count even when distributed separately. Derivatives are permitted for non-commercial purposes, and they inherit this licence entire. Section V.2 then bans the other direction: without Sand AI's “prior, specific written authorization,” you shall not use “the Licensed Materials, Derivative Models or their Output (including intermediate results, features, embeddings, logs and synthetic data) to improve or develop any other artificial intelligence model through training, fine-tuning, distillation, alignment, model extraction or any other means,” nor make bulk calls or build training datasets for that purpose. You may tune MAGI-2 itself, non-commercially. You may not distill it into something smaller, train a rival on its outputs, or use its synthetic data to teach another model, at any scale, without written permission. Sand AI claims no ownership of your Output as such; your use of that Output remains subject to the commercial fence and the training ban all the same."
+        ],
+        [
+          "Distribution conditions (Section IV)",
+          "Distribution, Section IV, is permitted free of charge for non-commercial purposes through public repositories and mirrors, on conditions: keep the agreement and the copyright notice (Copyright © 2026 SANDAI PTE. LIMITED) in the copies; prominently mark modified files; state in each Derivative Model's name or description that it is a modification based on the MAGI model; and include the NOTICE file with its liability text. Before handing the materials or any service built on them to a third party, you must bind that recipient to terms no less restrictive than this agreement, and you carry responsibility if they breach. You may not wrap the model in terms of your own that relax any of this."
+        ],
+        [
+          "Termination and law (Sections VIII and IX)",
+          "Termination and law, Sections VIII and IX. On any breach, Sand AI may terminate the licence immediately without prior notice, and on notice you shall “immediately cease using the Licensed Materials and Derivative Models, discontinue related services that rely on the Licensed Materials, [and] destroy all copies in your possession.” A downstream recipient who breaks the commercial or training rules loses their authorization automatically. The agreement is governed by the laws of Singapore, with disputes going to the courts of the Republic of Singapore after negotiation. The warranty position is the strict end of usual: the materials are provided as is, Sand AI accepts no liability for damages of any kind to the maximum extent the law permits, and a user who deploys the model bears sole responsibility for third party claims arising from that use. Every use is also subject to the Acceptable Use Policy at Annex 1, fifteen items running from the expected prohibitions to a bar on content depicting identifiable real persons without their express consent, which a video model operator should read as an operating rule, not a footnote."
+        ]
+      ],
+      "after": "Read it the way a renter has to. This licence does not grade its fence by your size, your revenue or your intentions. It draws one line, between non-commercial and everything else, and it puts internal evaluation by a for-profit organization on the commercial side of the line. The August Preview's Apache 2.0 is gone. What replaced it is closer to a research release with a sales office: the weights are public, the rights are not, and the route from one to the other is a written agreement whose price Sand AI has not published. If your plan needs the commercial licence, the first step of deploying MAGI-2 is not renting the node. It is the email, and the node money should not move until the reply does."
+    }
+  ],
+  "licenceTitle": "How we check",
+  "licenceBody": "The repositories: sand-ai/MAGI-2 (revision 43a3c128) and sand-ai/MAGI-2-TurboVAED (revision e7146127) on Hugging Face — file trees, byte totals and safetensors parameter metadata via the API, the model card, and the MAGI Model Community License Agreement v1.0 read in full from the repository, Dec 28, 2026. The text encoder repository is Qwen/Qwen3.5-27B, storage read the same day. Serving: the inference repository SandAI-org/MAGI-2 on GitHub — requirements and memory figures, setup, checkpoint layout, run commands, options and the how it runs description — read in full Dec 28, 2026. No vLLM or SGLang documentation for this model exists in the release material; no framework route is priced in this guide. Rental prices: GPUJournal's board snapshot, checked Dec 28, 2026 — RunPod Secure B300 $9.29, Nebius B300 $9.50 excluding VAT, Hyperstack B300 $10.00, Verda B300 $15.00 and GB300 $17.25, all re read on the day; Oracle OCI B300 $15.00 and GB300 $18.00 carried in that snapshot, not re read on the day. Per GPU per hour unless stated. Monthly = hourly × 730. The release: our news story, Sand AI releases the MAGI-2 weights (Dec 28, 2026), and the model page, MAGI-2 in the catalogue. What could not be verified is printed as such in the text: any generation time or throughput for this model on any hardware (none published by Sand AI or any framework, so no cost per clip appears anywhere in this guide), the active parameter count (about 27B is Sand AI's figure, not a counted one), the two single file component sizes printed at the maker's stated values (Wan2.2 VAE 2.8 GB, εar-VAE 0.6 GB, each one file inside a larger repository), and any hosted MAGI-2 price (none is published with this release). Every other figure in this guide traces to a record listed above and read on Dec 28, 2026.",
+  "honestyTitle": "Honest negatives",
+  "honestyNote": "The licence is the story. A 482B model that any for-profit organization may not even evaluate internally without a prior written licence is not, for commercial readers, a deployable asset today. It is an application to opensource@sand.ai, with the rent starting only if Sand AI says yes, on terms Sand AI sets, which may include fees, royalties or revenue sharing at its sole discretion. Every other negative in this list is an engineering matter. This one is a permission matter, and it comes first. Day 0 means day 0. The weights landed Dec 28, 2026. The serving stack is the maker's own PyTorch repository and a Docker image built from it, with pinned versions of PyTorch, FlashAttention, cuDNN and transformers that your rental image may not match. There is no framework recipe to fall back on, no second implementation to cross-check against, and no published timed run. Expect the code, the defaults and the memory figures to move in the first weeks, and budget setup time accordingly. There is no published speed. No generation time exists for MAGI-2 on any hardware in the maker's public material. Every sizing decision in this guide is therefore a memory decision and a rent decision, not a throughput decision. Anyone selling you a MAGI-2 deployment on a cost per clip basis today is working from an estimate they have not shown you. The near miss is a trap. A B200 node holds the weights at rest, about 146 GB of its 192 GB, and fails at the ordinary peak of about 195 GB. It will look rentable, it will boot, and it will run out of memory in production. The H200 fails earlier and more honestly. Neither card is a budget route into this model, and no quantised checkpoint exists to make one. The download is a project in itself. About 1,024.5 GB across five repositories, four of them run by other authors, before the code and the image. On a rented node that is hours of transfer at the start of the meter, a terabyte of disk that has to exist before the first download begins, and five separate points of failure. Pull the checkpoints to storage you keep, not to a node you are paying for by the hour, wherever your setup allows it. The GB300 shape is unproven for this model. The memory clears and the rent is printed, but the documented run is a single eight GPU node and the board sells GB300s in trays of four. Multi-node changes are yours to make and yours to debug, on the most expensive cards in this guide. The licence changed between the Preview and this release, and it can move again. The August Preview shipped under Apache 2.0; this release ships under a community licence that reserves commercial use entirely. Sand AI may also issue updated versions of this agreement for later releases. If your work depends on the current wording, archive the licence file with your download and re read it at every model update. The maker's quality claims are unmeasured here. What MAGI-2's output is worth against the hosted video models is a judgement this guide does not make, because no independent evaluation of the released weights is in hand. The 27B active figure, the quality framing and the capability claims in the launch material are Sand AI's own.",
+  "exits": [
+    [
+      "Compare prices",
+      "#/board"
+    ],
+    [
+      "The release story — Sand AI releases the MAGI-2 weights",
+      "#/story/sand-ai-magi-2-open-weights-dec-28"
+    ],
+    [
+      "The model page for MAGI-2",
+      "#/model/magi-2"
+    ]
+  ],
+  "related": [
+    "deploy-glm-5-4",
+    "deploy-zaya1-5-8b-diffusion",
+    "deploy-ling-3-2-flash"
+  ]
 }
 ];
 var FIND_RANKED = {
