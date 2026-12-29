@@ -11053,6 +11053,319 @@ var ARTICLES = [
     "deploy-glm-5-4",
     "deploy-ling-3-2-flash"
   ]
+},
+{
+  "slug": "deploy-mobius-1",
+  "hubSlug": "model-deployment",
+  "title": "Deploy MOBIUS-1 yourself — a decision model that fits on one card, priced against a fiftieth of a cent a read",
+  "excerpt": "MOBIUS-1 is the vLLM Semantic Router team's open decision model, released Dec 24, 2026 under Apache 2.0. It does not generate text. It reads a text, image, video or PDF input once and answers questions about it together, each answer with a calibrated probability: which model should route this request, is this output safe, is this answer supported by its source. The safetensors headers count 28,433,492,480 parameters for the full system, language model, vision tower and readout together, and the BF16 download measures 60.35 GB. One card runs it. The cheapest honest route on our board is the INT4 build on an RTX A6000 at Thunder Compute, $0.35 an hour, $255.50 a month (checked Dec 28, 2026). The comparison that decides the rental is not another card. It is Google's Gemini Decision 2 API at $0.10 per million input tokens with output free, which prices the maker's own benchmark read, a 2,000 token text, at about a fiftieth of a cent. This guide measures the four checkpoints, shows which serving routes exist and which hardware each has actually been run on, and prints the call rate a rented card has to sustain before it beats that price.",
+  "publishedDate": "2026-12-28",
+  "readMinutes": 26,
+  "cta": [
+    [
+      "Compare GPU prices across every provider",
+      "#/board"
+    ],
+    [
+      "The model page for MOBIUS-1",
+      "#/model/mobius-1"
+    ]
+  ],
+  "ctaClosing": true,
+  "tldr": [
+    {
+      "label": "RTX A6000, INT4 — the cheapest route that was re readTransformers, core plus extensions",
+      "vram": "1× RTX A6000 48 GBThunder Compute $0.35/GPU",
+      "bestFit": "The full INT4 system is 22.97 GB of weights, so a 48 GB card holds it with room to spare. The A6000 is an Ampere card: it has no FP8 units, so INT4 is its only quantised build, and it cannot take the FP8 route below. Speed on this card is unpublished by anyone; the break even section prints the rate it has to sustain.",
+      "price": "$0.35/hr · $255.50/mo"
+    },
+    {
+      "label": "RTX 4090, INT4 core — the cheapest card that runs it at allTransformers, core only",
+      "vram": "1× RTX 4090 24 GBRunPod Community $0.34/GPU",
+      "bestFit": "The maker states the INT4 build peaks at 21 GiB, and that figure is the core: the six extensions add 3.45 GB of weights that stay in BF16 in every build, and the full system at 22.97 GB does not fit a 24 GB card once a runtime loads. Run the core on a 4090, or load extensions selectively. RunPod Community's rate is carried in the Dec 28 snapshot rather than re read that day; the cheapest re read 4090 offer, RunPod Secure at $0.89/GPU, puts the same card at $0.89/hr and $649.70/month.",
+      "price": "$0.34/hr · $248.20/mo"
+    },
+    {
+      "label": "L40, FP8 — the cheapest re read full precision route downTransformers, core plus extensions",
+      "vram": "1× L40 48 GBThunder Compute $0.79/GPU",
+      "bestFit": "The FP8 system is 35.16 GB of weights; the maker states serving in 36 GiB, which a 48 GB card clears. The L40 is an Ada card with FP8 units. Its sibling the L40S is priced at RunPod Secure $1.09/GPU re read the same day, and at RunPod Community $0.79/GPU carried in the snapshot.",
+      "price": "$0.79/hr · $576.70/mo"
+    },
+    {
+      "label": "RTX 5090, INT4 or NVFP4 — the small Blackwell cardTransformers, core plus extensions",
+      "vram": "1× RTX 5090 32 GBRunPod Secure $1.39/GPU",
+      "bestFit": "INT4 at 22.97 GB and NVFP4 at 24.15 GB both fit a 32 GB card with working room; the FP8 build at 35.16 GB does not fit at all, and its core alone at 31.71 GB leaves nothing for state or runtime. NVFP4 is the Blackwell native build and this is the cheapest Blackwell card on the board. RunPod Community lists the 5090 at $0.69/GPU, carried in the snapshot, which would make it $503.70/month.",
+      "price": "$1.39/hr · $1,014.70/mo"
+    },
+    {
+      "label": "A100 80GB, BF16 — full precision at the lowest re read rentTransformers, core plus extensions",
+      "vram": "1× A100 80GB 80 GBThunder Compute $1.09/GPU",
+      "bestFit": "The BF16 system is 60.32 GB of weights; the maker says BF16 needs one GPU with about 64 GB, and an 80 GB card clears that with state room. The A100 has no FP8 units, so this card is BF16 or INT4 only. RunPod Community lists the A100 80GB PCIe at $1.19/GPU carried in the snapshot, dearer than the re read Thunder rate for once.",
+      "price": "$1.09/hr · $795.70/mo"
+    },
+    {
+      "label": "RTX PRO 6000, BF16 or FP8 — the roomy workstation cardTransformers, core plus extensions",
+      "vram": "1× RTX PRO 6000 96 GBNebius $1.80/GPU",
+      "bestFit": "96 GB holds the BF16 system and its state without arithmetic, and Blackwell FP8 and NVFP4 units cover every build. Nebius's rate excludes VAT and was re read Dec 28. RunPod Secure lists the same card at $2.69/GPU re read; RunPod Community at $1.69/GPU carried. A carried nafnaf.ai listing for the Max Q variant at $0.752/GPU sits in the snapshot with no live listing behind it since Nov 4, 2026, and is not priced as a route here.",
+      "price": "$1.80/hr · $1,314.00/mo"
+    },
+    {
+      "label": "MI300X or MI325X — the route the runtime is verified on, priced by nobody on the boardvLLM Semantic Router Engine",
+      "vram": "1× MI300X 192 GB or MI325X 256 GB",
+      "bestFit": "The production route, the Semantic Router's Engine mode, is verified on these two AMD cards only, and its recipe budgets 72 GiB. Every published speed figure for this model was measured on an MI325X. Our board carries no AMD Instinct offer in the Dec 28 snapshot, so this route is named and not priced. If you hold these cards already, it is the best documented route in this guide.",
+      "price": "Not priced — no board offer"
+    },
+    {
+      "label": "Hosted — the maker's own API, and Google'sNo hardware",
+      "vram": "—",
+      "bestFit": "The maker runs a free API at app.vllm-sr.ai and a no key demo Space; prototyping costs nothing either way. The paid comparison is Google's Gemini Decision 2, the model's closest hosted rival: $0.10 per 1M input tokens, output free, the shared input billed once per request however many questions ride on it, from Google's own announcement of Dec 15, 2026. The break even section does the arithmetic against that price.",
+      "price": "Free (maker API) or pay per token (Google)"
+    }
+  ],
+  "metricTitle": "The short answer",
+  "metricBody": "Rent the RTX A6000 at Thunder Compute, $0.35 an hour, $255.50 a month (checked Dec 28, 2026), running the INT4 build, if price decides it: it is the cheapest re read card on the board that holds the full system, extensions included, with room to spare. Rent the L40 at $0.79 an hour if you want the FP8 build, the one the maker says returns the same answer as BF16 on 99.3% of questions, on a card with FP8 units. Rent the A100 80GB at $1.09 an hour if you want full BF16 precision at the lowest re read rent. Treat the RTX 4090 as a core only route: it runs the INT4 core at the maker's stated 21 GiB peak and no more. And do the hosted comparison before any of it: at the maker's own benchmark shape, a 2,000 token input with its questions riding on one read, Google's API charges about $0.0002 a read, so the A6000 has to sustain about 1,750 reads an hour, every hour, before its rent undercuts the API. Below that rate the API is cheaper, and the maker's own API is free. What the rented card buys at any volume is custody: the documents, screenshots and answers being judged never leave your box, which is the point of half the jobs this model is sold for.",
+  "datedTables": [
+    {
+      "heading": "The launch framing, judged",
+      "intro": "Each headline claim was checked against the repositories and the team's own pages before a word was priced.",
+      "cols": [
+        "The claim",
+        "The verdict"
+      ],
+      "rows": [
+        [
+          "“About 28.4B parameters” — it checks out.",
+          "The safetensors headers count 26,509,949,440 in the language model, 1,921,845,760 in the vision tower and 1,697,280 in the readout that replaces the language modelling head: 28,433,492,480 in total, within 0.12% of the headline. The card's own table says the same thing in words, 26.51B plus the tower. The “30B” in the model's badge is a name taken from its base, and the card says so."
+        ],
+        [
+          "“One read, every decision” — true, with a split the headline hides.",
+          "The three core question types, choice, yes or no and score, are answered in the single read. The six extension types, extract, span, verify, relation, box and track, are read in a second pass over the same input, and the card prices their latency separately. One read buys the core; the extraction and grounding tools cost a second pass."
+        ],
+        [
+          "“Answers 128 questions at once” — that is the library call's limit, not the runtime's.",
+          "A single model.decide() call takes up to 128 questions; the vLLM-SR runtime takes up to 4,096 per request."
+        ],
+        [
+          "“Runs on one 64 GB GPU” — true for BF16, and the recipe wants more.",
+          "The card's quick start says BF16 needs one GPU with about 64 GB; the Engine recipe budgets 72 GiB. On the board that means an 80 GB card or better for full precision, whatever the headline's rounder number suggests."
+        ]
+      ]
+    },
+    {
+      "heading": "What you are actually downloading — the repositories' file trees, configs and safetensors headers, read Dec 28, 2026",
+      "intro": "From the repositories' file trees, configs and safetensors headers, read Dec 28, 2026 — sizes measured from the repositories themselves, parameters counted from the checkpoint headers, not quoted from the announcement:",
+      "cols": [
+        "The fact",
+        "The detail"
+      ],
+      "rows": [
+        [
+          "The count:",
+          "28,433,492,480 parameters — 28.43 billion for the system you actually serve: a language model of 26,509,949,440, a vision tower of 1,921,845,760, and a readout of 1,697,280 that stands where a language modelling head would normally sit, because this model scores answers instead of generating them. The six extensions add 862,178,314 more parameters between them, taking a fully loaded system to 29,295,670,794. The architecture is the Muse Glimmer design: the config's own architecture field reads MuseGlimmerForConditionalGeneration, its decision config tags the member “mg15”, and its starting weights file is recorded in the repository's PROVENANCE.json. The text tower runs 52 layers at hidden size 6,656 with 32 attention heads and only 2 key value heads; three of every four layers attend through a 2,048 token sliding window and every fourth layer attends in full. The vision tower runs 50 layers and reads images, video frames and PDF pages."
+        ],
+        [
+          "The downloads, measured:",
+          "four official builds, and which one you take is decided by your card. The BF16 repository totals 60,353,407,885 bytes — 60.35 GB across 118 files, of which the weights are 60,319,825,680 bytes (60.32 GB). The FP8 build totals 35,195,220,361 bytes — 35.20 GB, weights 35.16 GB. The INT4 build totals 23,000,202,412 bytes — 23.00 GB, weights 22.97 GB. The NVFP4 build totals 24,179,847,156 bytes — 24.18 GB, weights 24.15 GB. The rest of each repository is the tokenizer, the model's own serving code, its evaluation file and its artwork."
+        ],
+        [
+          "The quantised builds quantise only the language model.",
+          "In the FP8, INT4 and NVFP4 repositories the vision tower is byte identical to the BF16 one, 3,843,787,312 bytes, and so is every extension adapter. Of the INT4 build's 22.97 GB of weights, 7.29 GB never got quantised. That is why the card's “15.7 GB of weights” line for INT4 is true and incomplete at once: 15,667,835,857 bytes is the language model alone, and the system you serve is 22.97 GB with the extensions loaded, 19.52 GB for the core without them."
+        ],
+        [
+          "Context:",
+          "the card states 65,536 positions for the input and the longest question, with images up to 1.6 megapixels and up to 64 per request, videos up to 10 minutes and PDFs up to 50 pages. The config's max_position_embeddings reads 1,048,576, but 65,536 is the served window the maker documents, and it is the figure to plan around. The memory section shows the state for a full size read is small either way, because the sliding window layers cap their own cache."
+        ],
+        [
+          "The job it does:",
+          "MOBIUS-1 answers fixed questions about an input and returns a probability for every answer, generating nothing. The maker positions it for model routing, agent and tool decisions, guardrails, answer verification for RAG, document extraction and privacy redaction. Its scores are the maker's own measurements and are labelled as such wherever this guide uses them: 74.02 ± 0.48 on the Jev Decision Index public suite, measured by the maker on a held back half, and 95.14% on Decision Bench bench-v4, first of 62 runs, measured with the bench's own harness through the maker's public API. Its stated calibration error is 0.03, again the maker's figure."
+        ],
+        [
+          "Licence: Apache 2.0, the plain kind.",
+          "The full read is in the licence section below; the short version is that a complete LICENSE file ships inside all four repositories and there is no condition beyond the Apache terms themselves. No revenue trigger, no service review, no usage fence."
+        ]
+      ]
+    },
+    {
+      "heading": "The memory maths: 60 GB of weights at full precision, and a state that stays small",
+      "intro": "MOBIUS-1 reads its input once, in both directions, and holds that reading while every question is scored against it. Its state is therefore an attention cache over one input, not a growing conversation. The config gives its size: 52 layers, 2 key value heads of dimension 128, keys and values both stored. Thirteen of the layers attend in full and grow with the input; the other thirty nine are sliding window layers that never hold more than 2,048 positions each, however long the input runs.",
+      "cols": [
+        "The figure",
+        "The maths"
+      ],
+      "rows": [
+        [
+          "State figure 1",
+          "State per full size read = (13 full layers × 65,536 positions + 39 sliding layers × 2,048 positions) × 512 values = 477,102,080 values."
+        ],
+        [
+          "State figure 2",
+          "In BF16 (2 bytes a value): about 0.95 GB for one maximum size read. In FP8: about 0.48 GB. Concurrency multiplies it, and the runtime's own workspace sits on top, but the shape of the model is the point: the state is a rounding error next to the weights. On this model, fitting is a weights question, not a cache question."
+        ]
+      ],
+      "after": "Cross checks against the maker's own figures: the card's BF16 requirement of about 64 GB sits 3.7 GB above the measured 60.32 GB of full system weights, which is the state and runtime room the maker expects you to leave. Its INT4 peak of 21 GiB is 22.55 GB, against 19.52 GB of core weights: the same shape of allowance, stated for the core alone. Its FP8 serving figure of 36 GiB is 38.65 GB, against 35.16 GB of weights. The maker's three numbers and the measured weights agree once you read each maker figure for what it covers."
+    },
+    {
+      "heading": "Set against the cards, per build",
+      "cols": [
+        "The build",
+        "The fit"
+      ],
+      "rows": [
+        [
+          "BF16, 60.32 GB (core 56.87 GB):",
+          "fits the 80 GB cards (A100 80GB, H100) and the 96 GB RTX PRO 6000, with the maker's about 64 GB floor and the Engine recipe's 72 GiB budget both cleared by an 80 GB card. It fits nothing smaller: the core alone is 56.87 GB, over every 48 GB card before state or runtime is counted."
+        ],
+        [
+          "FP8, 35.16 GB (core 31.71 GB):",
+          "fits the 48 GB cards (L40S, L40) with about 12 GB to spare, the maker's own 36 GiB serving figure included. It does not fit a 32 GB card: the full system is over the card, and the core alone at 31.71 GB leaves under 0.3 GB for state and runtime, which is not a route. It needs FP8 tensor units, so the Ampere cards (A100, RTX A6000) are out for this build whatever their memory says."
+        ],
+        [
+          "INT4, 22.97 GB (core 19.52 GB):",
+          "fits the 48 GB cards and the 32 GB RTX 5090 in full. On the 24 GB RTX 4090 only the core is an honest fit, at the maker's stated 21 GiB peak; the full system leaves about a gigabyte for everything else, which no runtime survives. Load the core on a 4090, or load a subset of the extensions and know that you did."
+        ],
+        [
+          "NVFP4, 24.15 GB (core 20.70 GB):",
+          "fits the 32 GB RTX 5090 and every larger Blackwell card. NVFP4 is a Blackwell format; the Ada and Ampere cards in this guide have no native units for it, and this guide prices it only on Blackwell."
+        ],
+        [
+          "The 4 bit catalogue figure, for the record:",
+          "our model page ranks cards for this model from nominal precision sizes. The measured builds are the ones above, and the gap that matters is the extensions: any sizing that counts only the language model understates a fully loaded system by 3.45 GB of adapters and heads that never quantise."
+        ]
+      ]
+    },
+    {
+      "heading": "The serving routes, and which ones have actually been run",
+      "intro": "Three ways in exist today, and they are not equal. The model ships its own code inside the repository, the production runtime belongs to the Semantic Router project, and the maker hosts a free API. What follows is what each route actually is on Dec 28, 2026.",
+      "cols": [
+        "Route",
+        "Status",
+        "What the record says"
+      ],
+      "rows": [
+        [
+          "Transformers — the route every price in this guide assumes",
+          "The model's own remote code; one copy per process until v1.1",
+          "Transformers — the route every price in this guide assumes. The card's quick start is the whole install: a current Transformers, trust_remote_code=True, and the model's own decide() call, which returns the same answer structure as the hosted API. pip install \"transformers>=5.17\" torch accelerate pillow from transformers import AutoModel model = AutoModel.from_pretrained(\"vllm-sr/mobius-1\", trust_remote_code=True, device_map=\"cuda\") model.decide(\"The refund arrived after three weeks.\", {\"sentiment\": {\"type\": \"choice\", \"instructions\": \"The customer's sentiment.\", \"criteria\": {\"positive\": None, \"neutral\": None, \"negative\": None}}}) What that means for a renter: the weights load with the repository's own modelling code, so serving this model today is a trust decision about the vllm-sr repository, stated plainly. The card names two operational limits of that route: load one copy of the remote code per Python process, because a second copy in the same process fails (the card says version 1.1 fixes this), and PDFs and videos need their own reader libraries on top. The card says a CPU works for small trials; the recipe page, below, says no CPU build exists for the Engine. Both are printed as their authors wrote them, about different routes."
+        ],
+        [
+          "vLLM Semantic Router Engine — the production route, AMD only today",
+          "Verified on MI300X and MI325X only; no NVIDIA build yet",
+          "vLLM Semantic Router Engine — the production route, AMD only today. The team's recipe page serves the model inside the Router's image, with the same System One endpoints as the hosted API: curl -fsSL https://vllm-sr.ai/install.sh | bash -s -- --channel dev vllm-sr serve vllm-sr/mobius-1 -e --platform rocm --max-num-batched-tokens 16384 --max-num-seqs 1024 --device-ids 0 Read the recipe's own hardware table before you rent anything for it: MI300X and MI325X are marked Verified; MI350X and MI355X are listed as not yet verified; and the NVIDIA section reads, in full, “No build for it yet.” Every NVIDIA card in the TL;DR table is therefore a Transformers route, not the router runtime. If your plan is MOBIUS-1 as the decision layer inside a Semantic Router deployment on NVIDIA hardware, that build does not exist on Dec 28, 2026, and the honest options are the Transformers route, an AMD card, or the hosted API. The recipe also budgets 72 GiB of memory for the model, above the card's about 64 GB quick start figure; an 80 GB card clears both, a hypothetical 64 GB card would clear only one."
+        ],
+        [
+          "The hosted API — the maker's, free",
+          "Free key at app.vllm-sr.ai; no-key demo Space",
+          "The hosted API — the maker's, free. The maker runs the same endpoints at app.vllm-sr.ai with a free key, and a demo Space that needs no key at all. For evaluation and prototyping there is no reason to rent anything. The reasons to self host start where the free API stops being yours: volume, latency inside your own network, and custody of what gets judged."
+        ]
+      ],
+      "after": "Speed, and whose hardware it was measured on: every published figure is the maker's, on one AMD Instinct MI325X. Median per request 92 ms across the 750 requests of the Jev board's latency set, sent one at a time, BF16 weights with an FP32 readout (median 91.6 ms, mean 177.9 ms, p95 358.7 ms in the card's own footnote). A 128 question read over a 2,000 token text took a median 542 ms in FP8 under the vLLM-SR runtime, and 1,024 questions took 2.7 seconds. Extension questions add to a request on top of the core: the card's means are about 350 ms for a box question, 200 ms for a span question and 70 ms for an extract question. No latency or throughput figure exists for any NVIDIA card, for the Transformers route, or for any card this guide prices. That absence is the reason the next section is written the way it is."
+    },
+    {
+      "heading": "What it costs: rent, and the call rate a card has to beat",
+      "intro": "Card rents from the board snapshot checked Dec 28, 2026 (cheapest offer per route, with the carried Community figures flagged in the table above; monthly = hourly × 730):",
+      "cols": [
+        "The route",
+        "The rent"
+      ],
+      "rows": [
+        [
+          "RTX A6000, INT4:",
+          "$0.35/hr → $255.50/month at Thunder Compute, re read Dec 28."
+        ],
+        [
+          "RTX 4090, INT4 core:",
+          "$0.34/hr → $248.20/month at RunPod Community, carried in the snapshot; $0.89/hr → $649.70/month at RunPod Secure, re read."
+        ],
+        [
+          "L40, FP8:",
+          "$0.79/hr → $576.70/month at Thunder Compute, re read. L40S: $1.09/hr at RunPod Secure, re read; $1.43/hr at Verda, re read; $0.79/hr at RunPod Community, carried."
+        ],
+        [
+          "RTX 5090, INT4 or NVFP4:",
+          "$1.39/hr → $1,014.70/month at RunPod Secure, re read; $0.69/hr → $503.70/month at RunPod Community, carried."
+        ],
+        [
+          "A100 80GB, BF16:",
+          "$1.09/hr → $795.70/month at Thunder Compute, re read."
+        ],
+        [
+          "RTX PRO 6000, BF16 or FP8:",
+          "$1.80/hr → $1,314.00/month at Nebius, re read, excluding VAT; $2.69/hr at RunPod Secure, re read; $1.69/hr at RunPod Community, carried."
+        ],
+        [
+          "H100 PCIe, BF16:",
+          "$2.70/hr → $1,971.00/month at Hyperstack, re read, priced for completeness; nothing about this model needs an H100, and the break even rate below shows why."
+        ]
+      ],
+      "after": "Cost per call is not printed for any route, deliberately. The only rates published for MOBIUS-1 were measured on an MI325X. A rented A6000 will not run at MI325X speed, and printing a per call price that assumes it does would manufacture the one number this guide exists to get right. When a rate exists for a card you can rent, this page will print the division. Until then, the honest comparison is the one below. Monthly = hourly × 730, computed exactly. No cost per call is printed for any self hosted route: the only latency and throughput figures published for MOBIUS-1 were measured by the maker on an AMD Instinct MI325X, a card none of these routes uses, and a per call figure built on them would be an estimate dressed as a measurement. This guide prints rent, the memory maths, and the sustained call rate each card would need to beat the hosted price instead. RunPod Community and nafnaf.ai figures are carried in the Dec 28 snapshot, not re read that day; wherever a carried rate prices a route above, the cheapest re read alternative is printed beside it. Every NVIDIA and workstation route above is the Transformers route from the model card: the Semantic Router's Engine runtime has no NVIDIA build yet, which the serving section states plainly."
+    },
+    {
+      "heading": "The hosted break even, stated as a call rate instead of a price",
+      "intro": "The hosted break even, stated as a call rate instead of a price. Google's own announcement, read Dec 28, 2026, prices Gemini Decision 2 at $0.10 per 1M input tokens, output free, with the shared input billed once per request however many questions ride on it. Take the maker's own benchmark shape for MOBIUS-1, a read over a 2,000 token text: on Google's price that read costs 2,000 × $0.10 ÷ 1,000,000 = $0.0002, before the question tokens Google also bills. A self hosted card pays its rent whether it answers or idles, so the question that decides the rental is: how many such reads must the card serve, sustained around the clock, before its rent undercuts $0.0002 a read?",
+      "cols": [
+        "The figure",
+        "The arithmetic"
+      ],
+      "rows": [
+        [
+          "The call rate each card must sustain",
+          "RTX A6000 at $0.35/hr: about 1,750 reads an hour, one read every 2.06 seconds, every hour of the month. L40 at $0.79/hr: about 3,950 an hour, one every 0.91 seconds. A100 80GB at $1.09/hr: about 5,450 an hour. RTX PRO 6000 at $1.80/hr: about 9,000 an hour. H100 PCIe at $2.70/hr: about 13,500 an hour, which is why the H100 row exists only to be ruled out. From the other side: the A6000's monthly rent of $255.50, spent on Google's API instead, buys 2.555 billion input tokens, about 1.28 million reads of the benchmark shape."
+        ],
+        [
+          "Set against the maker's demonstrated rates",
+          "Set those bars against the only demonstrated rates, with the hardware difference stated in the same breath: on the maker's MI325X, a 128 question read of that shape took 542 ms, about 6,640 reads an hour from a single stream, and single small requests ran at a 92 ms median. If a rented card ran at the maker's AMD rates, every card in this guide except the H100 would clear its bar. No rented card has a published rate, so that sentence is a sizing hint, not a promise: the bars are low because decision reads are short and the API's per read price, while tiny, is not zero. Measure your card on your own traffic before you sign a long rental, and remember the bar assumes the traffic exists. A routing or guardrail model that answers 200 reads an hour is a $0.35 an hour hobby on the A6000 and a $4 a month line on the API."
+        ],
+        [
+          "Verdict",
+          "Verdict: self hosting MOBIUS-1 is the cheapest kind of self hosting this desk prices, a few hundred dollars a month for a model whose whole job is judging other models' work. It wins on price only at sustained volume, roughly two thousand reads an hour and up at the benchmark's shape on the cheapest cards. It wins on custody at any volume: PII spans, policy checks, answer verification and routing decisions are exactly the traffic a company may not want leaving its own network, and they are the maker's own headline scenarios. If your reason is a cheaper decision bill at low volume, the API wins and the maker's own API is free. If your reason is that the judged documents stay home, the A6000 at $255.50 a month is the cheapest documented way in."
+        ]
+      ]
+    },
+    {
+      "heading": "Licence — Apache 2.0, read in the repositories",
+      "cols": [
+        "The licence",
+        "What it says"
+      ],
+      "rows": [
+        [
+          "Apache 2.0 — the plain kind, read in all four repositories",
+          "All four checkpoints ship under the Apache License, Version 2.0, and this is one of the rare licence sections on this desk with nothing to unpack. A complete LICENSE file, 11,358 bytes, the standard Apache text, ships inside every one of the four repositories, and each repository's Hugging Face tag reads license:apache-2.0. The grant is the ordinary Apache one: use, copy, modify, merge, publish, distribute, sublicense and sell, in source or object form, with the licence and notices carried along, and the usual patent grant and as is warranty position that come with Apache 2.0."
+        ],
+        [
+          "No revenue threshold, no service review, no usage fence",
+          "Read it against the conditions this desk has had to print for other recent releases, because the contrast is the news. There is no revenue threshold: a hoster turning over ten dollars or ten billion owes the maker nothing extra. There is no security review, no model as a service definition, no carve out to parse, no reporting duty and no field of use fence in the file. Offering MOBIUS-1 decisions as a paid service, embedding it inside a router or a guardrail product, fine tuning it and shipping the fine tune: all of it is ordinary Apache use. The obligations that do exist are Apache's own: keep the licence and attribution notices, mark changed files, and accept that the software comes without warranty."
+        ],
+        [
+          "The provenance boundary — Muse Glimmer design, Apache terms govern",
+          "One boundary is worth stating because the architecture invites the confusion: MOBIUS-1 is built on the Muse Glimmer design, and its weights are the vLLM Semantic Router team's to license as they chose. The licence that governs your use of these repositories is the Apache 2.0 file inside them, read first hand for this guide. If a base model's terms matter to your deployment, they matter through provenance, which the repository records in its PROVENANCE.json, not through any condition in this licence."
+        ]
+      ]
+    }
+  ],
+  "licenceTitle": "How we check",
+  "licenceBody": "The repositories: vllm-sr/mobius-1 (revision e8a96166), vllm-sr/mobius-1-FP8 (revision ef854a44), vllm-sr/mobius-1-INT4 (revision 29f11307) and vllm-sr/mobius-1-NVFP4 (revision 2d74e3cb) on Hugging Face — file trees and byte totals via the API, parameters counted from the safetensors headers, config.json, decision_config.json, PROVENANCE.json, README and the Apache-2.0 LICENSE, read Dec 28, 2026. Serving: the model card's quick start, formats table and results sections (the 64 GB BF16 figure, the 36 GiB FP8 serving figure, the 15.7 GB and 21 GiB INT4 figures, the 99.3% FP8 agreement figure, the latency set and its footnote, the extension latency means and the known limitations), and the vLLM Semantic Router recipe for MOBIUS-1 (the Engine install and serve commands, the 72 GiB memory budget, MI300X and MI325X verified, MI350X and MI355X not yet verified, and the NVIDIA section's “No build for it yet”), read Dec 28, 2026. Hosted price: Google's Gemini Decision 2 announcement on blog.google, Dec 15, 2026 — $0.10 per 1M input tokens, $0 output, shared input billed once per request, no cost tier in AI Studio for prototyping — read Dec 28, 2026. The Decision Bench comparison figures (MOBIUS-1 at 95.14% and 208 ms client observed median, Gemini Decision 2 at 94.58% and 170 ms) are the maker's own chart on the MOBIUS-1 card, dated Dec 24, 2026, and are printed nowhere in this guide as independent measurements. Rental prices: GPUJournal's board snapshot, checked Dec 28, 2026 — Thunder Compute RTX A6000 $0.35, L40 $0.79 and A100 80GB $1.09; RunPod Secure RTX 4090 $0.89, RTX 5090 $1.39, L40S $1.09 and RTX PRO 6000 $2.69; Hyperstack H100 PCIe $2.70; Verda L40S $1.43; Nebius RTX PRO 6000 $1.80 excluding VAT (all re read on the day); RunPod Community RTX 4090 $0.34, RTX 5090 $0.69, L40S $0.79, RTX PRO 6000 $1.69 and A100 80GB PCIe $1.19, and nafnaf.ai RTX PRO 6000 Max Q $0.752 (Community and nafnaf figures carried in that snapshot, not re read on the day; the nafnaf listing has had no live listing behind it since Nov 4, 2026), per GPU per hour. Monthly = hourly × 730. The release: our news story, MOBIUS 1.0 lands: an Apache-2.0 decision model that reads a document once and answers 128 questions, on one 64 GB GPU (Dec 24, 2026), and the model page, MOBIUS-1 in the catalogue. What could not be verified is printed as such in the text: any latency or throughput for MOBIUS-1 on NVIDIA hardware or under the Transformers route (none published; every published rate is the maker's, on an MI325X), any AMD Instinct rental price (no offer on the board), and the maker's benchmark scores as independent measurements (the Jev and Decision Bench figures are the maker's own, labelled as such). Every other figure in this guide traces to a record listed above and read on Dec 28, 2026.",
+  "honestyTitle": "Honest negatives",
+  "honestyNote": "The production runtime does not run on NVIDIA yet. The Semantic Router Engine, the route a routing deployment actually wants, is verified on MI300X and MI325X only, and its recipe states there is no NVIDIA build. Every rented NVIDIA route in this guide is the model's own remote code under Transformers. That may be entirely fine for a decision service you wrap yourself, but it is not the router product, and nobody should rent a fleet expecting it. There is no published speed for any card you can rent. All of the maker's latency figures are MI325X figures. The break even bars in this guide are arithmetic against a hosted price, not measurements of rented hardware, and the first hour on any card should be spent measuring your own reads before the second hour is paid for. The served context is 65,536 positions, not the config's million. The config carries max_position_embeddings of 1,048,576; the card documents 65,536 positions for the input and the longest question. Documents longer than that are a chunking problem the maker does not solve for you in the card, and a renter sizing for long contracts or long videos should plan on the documented figure. The quantised headlines count only the language model. “15.7 GB of weights” for INT4 is the language model; the system is 22.97 GB loaded in full, because the vision tower and the extensions never quantise. On a 24 GB card that difference is the whole decision: core yes, everything no. FP8 changes some answers. The maker's own figure is the same answer as BF16 on 99.3% of questions. For a guardrail or a compliance check, the 0.7% that move are not a rounding error to wave at; they are the questions your evaluation set has to cover before you switch builds. The maker grades its own homework, and says so. The Jev figure is the maker's measurement on a held back half of a public suite; the Decision Bench figure was run with the bench's harness but through the maker's own API, by the maker. The bench's official board score was still to replace the maker's measurement at launch. None of that makes the numbers wrong; it makes them the maker's, and this guide prints them as such. The maker's own limitation list is specific. Span can return partial or empty values for some date and clock formats and on long documents and dense tables; extract can pick the wrong one of several similar values. For a model sold on document intelligence, those are the two failure modes to test first, on your own documents, before any rental decision. Day 4 means day 4. The weights landed Dec 24, 2026. The remote code has a known one copy per process failure the card says version 1.1 fixes; the Engine recipe pins its own revision while the repositories move. Expect the code, the recipe and the builds to change under you in the first weeks.",
+  "exits": [
+    [
+      "Compare prices",
+      "#/board"
+    ],
+    [
+      "The release story — MOBIUS 1.0 lands",
+      "#/story/vllm-mobius-1-open-decision-model-dec-24"
+    ],
+    [
+      "The model page for MOBIUS-1",
+      "#/model/mobius-1"
+    ]
+  ],
+  "related": [
+    "deploy-ling-3-3-flash",
+    "deploy-magi-2",
+    "deploy-glm-5-4"
+  ]
 }
 ];
 var FIND_RANKED = {
