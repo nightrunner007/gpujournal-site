@@ -11366,6 +11366,291 @@ var ARTICLES = [
     "deploy-magi-2",
     "deploy-glm-5-4"
   ]
+},
+{
+  "slug": "deploy-agent-venus-35b-a3b",
+  "hubSlug": "model-deployment",
+  "title": "Deploy Agent-Venus-35BA3B yourself — a 113.65 GB download wearing a 35B name, and one GPU only if the GPU is big enough",
+  "excerpt": "Agent-Venus-35BA3B is the smaller of the two agent models Ant Group's Venus Team released as downloadable weights on Dec 23, 2026: a multimodal mixture of experts fine tuned from Qwen4-35B-A3B and trained to work with tools, files, browsers and desktops while staying inside the scope of what it was asked to do. The name promises a 35B model. The checkpoint counts 56,823,261,843 parameters and measures 113.65 GB in BF16 across 141 files, because 20.48 billion parameters of n-gram embedding tables ride along with the body the name counts. The maker's quick start serves it on one GPU, and that claim survives the arithmetic, narrowly: with vLLM's default trick of parking the n-gram table in host memory, the GPU resident weights are about 72.7 GB, so the honest single card floor is a 96 GB RTX PRO 6000 at RunPod Community $1.69 per GPU per hour, $1,233.70 a month (checked Dec 28, 2026), and the card the framework recipe actually names is the H200 at $3.59 an hour on the same board. No 80 GB card runs the official BF16 build on its own, whatever the launch coverage implied. There is no hosted Agent-Venus to compare against: Ant publishes no endpoint and no price, so self hosting is not the cheap option here. It is the only option, and this guide prices it.",
+  "publishedDate": "2026-12-28",
+  "readMinutes": 27,
+  "cta": [
+    [
+      "Compare GPU prices across every provider",
+      "#/board"
+    ],
+    [
+      "The model page for Agent-Venus-35BA3B",
+      "#/model/agent-venus-35b-a3b"
+    ]
+  ],
+  "ctaClosing": true,
+  "tldr": [
+    {
+      "label": "1× RTX PRO 6000 — the cheapest single card that fitsvLLM, BF16, n-gram table in host RAM, the card's 256K window",
+      "vram": "1× RTX PRO 6000 96 GBRunPod Community $1.69/GPU",
+      "bestFit": "The memory maths fits: about 72.7 GB of GPU resident weights plus 5.37 GB of BF16 cache at the example's 256K window is 78.07 GB against a 96 GB card. Two flags ride on it. The vLLM recipe's prerequisite list names datacenter cards for this route, not this one, although its serving notes discuss the card; and the full 1M window does not fit here in a BF16 cache (94.17 GB against an 86.4 GB working budget) — it fits only with the recipe's NVFP4 cache, about 78.67 GB all in. RunPod Community's rate is carried in the Dec 28 snapshot rather than re read that day; the cheapest re read offer for the same card, RunPod Secure at $2.69/GPU, puts the route at $2.69/hr and $1,963.70/month. The host also needs about 41 GB of spare RAM for the offloaded table.",
+      "price": "$1.69/hr · $1,233.70/mo"
+    },
+    {
+      "label": "1× H200 — the card the recipe namesvLLM, BF16, TP1, the maker's own example shape",
+      "vram": "1× H200 141 GBRunPod Community $3.59/GPU",
+      "bestFit": "The vLLM recipe's prerequisites name the H200 first among single cards, and it is the smallest card that fits this model both ways it can be loaded: at the example's 256K window even with all 113.65 GB of weights resident (119.02 GB against a 126.9 GB working budget), and at the full 1M window with the n-gram offload (94.17 GB). RunPod Community's rate is carried in the Dec 28 snapshot; the cheapest re read H200 offer, Hyperstack at $5.00/GPU, puts the same card at $5.00/hr and $3,650.00/month.",
+      "price": "$3.59/hr · $2,620.70/mo"
+    },
+    {
+      "label": "1× B200 — the no compromise single cardvLLM, BF16, TP1",
+      "vram": "1× B200 192 GBRunPod Community $5.98/GPU",
+      "bestFit": "The only single card class on the board where nothing needs managing: all 113.65 GB resident, the full 1M window in a BF16 cache (135.12 GB against a 172.8 GB working budget), no offload, room left for concurrent sessions. You are paying for headroom and concurrency, not for fit. RunPod Community's rate is carried in the Dec 28 snapshot; the cheapest re read B200 offer, Hyperstack at $7.00/GPU, puts it at $7.00/hr and $5,110.00/month.",
+      "price": "$5.98/hr · $4,365.40/mo"
+    },
+    {
+      "label": "2× H100 SXM — how 80 GB cards run the official buildvLLM, BF16, TP2, weights split across both cards",
+      "vram": "2× H100 SXM 80 GBRunPod Community $2.69/GPU",
+      "bestFit": "Split in two, the full resident build fits with room to spare: 56.82 GB of weights and half the cache per card, 67.56 GB a card at the full 1M window against a 72.0 GB working budget. Costs more than the single H200 and gives the window the H200 gives, so this route is for renters who already hold H100 capacity. RunPod Community's rate is carried in the Dec 28 snapshot; the cheapest re read H100 SXM offer, Thunder Compute at $3.20/GPU, puts the pair at $6.40/hr and $4,672.00/month.",
+      "price": "$5.38/hr · $3,927.40/mo"
+    },
+    {
+      "label": "1× H100, or any single 80 GB card — does not fitBF16, the only official build",
+      "vram": "1× H100 80 GB",
+      "bestFit": "The full download is 113.65 GB, which no 80 GB card holds. Even with the n-gram table offloaded, the recipe's GPU resident figure is 72.7 GB against a 72.0 GB working budget at the standard 0.9 memory fraction, before a single token of cache: it misses by less than a gigabyte and it still misses. The vLLM recipe names the H100 only for an FP8 checkpoint, and Ant ships no FP8 build of Agent-Venus. The FP8 checkpoint the recipe means belongs to the base model, not to this fine tune. Third party FP8, NVFP4 and GGUF conversions of Venus exist (see the negatives); none of them is Ant's build.",
+      "price": "No route — does not fit"
+    },
+    {
+      "label": "1× MI350X or MI355X — named by the recipe, priced by nobody on the boardvLLM ROCm image, experts quantised to MXFP4 at load",
+      "vram": "1× MI350X 288 GB",
+      "bestFit": "The recipe's AMD route serves the BF16 checkpoint with its routed experts converted to MXFP4 at load time, on the dedicated ROCm qwen4 image. Our board carries no MI350X or MI355X offer in the Dec 28 snapshot, so this route is named and not priced. If you hold these cards already, it is a documented route in, with the load time conversion stated on the tin.",
+      "price": "Not priced — no board offer"
+    },
+    {
+      "label": "Hosted API — there isn't oneAnt Group / inclusionAI",
+      "vram": "No hardware",
+      "bestFit": "Neither the model card nor the maker's project pages name a hosted endpoint or a per token price for Agent-Venus, and no inference provider is listed on the repository. Unlike most models this desk prices, there is no API bill to beat: the break even question that decides most rentals does not exist here. Self hosting is the product. What the rent buys is the agent itself, under the cleanest licence in its family (next section but one).",
+      "price": "No price published — no hosted API"
+    }
+  ],
+  "metricTitle": "The short answer",
+  "metricBody": "Rent the single RTX PRO 6000 if price decides it: RunPod Community at $1.69 an hour, $1,233.70 a month (checked Dec 28, 2026), running the BF16 checkpoint under vLLM with the n-gram table in host memory and the context pinned at the maker's 256K. Accept its flags with it: the framework's prerequisite list does not name this card, and the full 1M window on it needs the NVFP4 cache rather than BF16. Rent the single H200 at $3.59 an hour if you want the route the recipe actually names, with the full window available and no fit caveat at the example's settings. Rent the B200 at $5.98 an hour if the work is many concurrent agent sessions and the headroom is the point. Treat the pair of H100s at $5.38 an hour as a route for capacity you already hold, not a saving. And do not rent a single 80 GB card for this model at all: the official build does not fit on one, by arithmetic, not by tuning. Whichever card you choose, budget a short first rental to bring the stack up, because the maker's own notes say its examples have not been run end to end on a GPU yet.",
+  "datedTables": [
+    {
+      "heading": "The launch framing, judged",
+      "intro": "Each headline claim was checked against the repository and the framework pages before a word was priced.",
+      "cols": [
+        "The claim",
+        "The verdict"
+      ],
+      "rows": [
+        [
+          "“35B parameters” — the name counts a third of the download away.",
+          "The safetensors metadata counts 56,823,261,843. The vLLM recipe for the base model decomposes the same architecture honestly: 35B of transformer body, plus 20B of n-gram embeddings, plus a 2B MTP drafting module. The name counts the body. Your disk, your download time and, without the offload, your GPU pay for all of it."
+        ],
+        [
+          "“Runs on one GPU” — true, on the right GPU, at the example's settings.",
+          "The card's example is one GPU, BF16, a 256K window. The arithmetic holds on a 141 GB H200 and, with the offload, on a 96 GB card. It does not hold on any 80 GB card, and the maker's GitHub notes add the sentence the launch coverage left out: the examples are based on configuration checks, and end to end GPU inference has not been verified."
+        ],
+        [
+          "“Apache 2.0” — it checks out completely.",
+          "The licence file ships inside the repository and is the stock Apache License 2.0 text, with no added conditions anywhere in it. The catch in this family is not this model; it is the sibling. The 125B model ships under the Qwen Community License 1.0 instead, with a separate licence required for model as a service businesses. Same release, same team, different paper: check which repository you are downloading."
+        ],
+        [
+          "“1M context” — shipped in the config, pinned to 256K in every example.",
+          "The configuration sets max_position_embeddings to 1,048,576 natively. The maker's quick start and the GitHub examples both serve at 262,144, and the recipe notes that vLLM lowers the window at startup when the cache does not allow the full length. The window is real; whether your card serves all of it is a memory question, answered card by card below."
+        ]
+      ]
+    },
+    {
+      "heading": "What you are actually downloading — the repository's file tree, config and safetensors metadata, read Dec 28, 2026",
+      "intro": "From the repository's file tree, config and safetensors metadata, read Dec 28, 2026 — sizes measured from the repository itself, parameters taken from the checkpoint metadata, not quoted from the announcement:",
+      "cols": [
+        "The fact",
+        "The detail"
+      ],
+      "rows": [
+        [
+          "The count:",
+          "56,823,261,843 parameters — 56.82 billion, of which 56,823,261,808 are stored in BF16 and 35 are 64 bit integers. The count is identical to the one this desk measured on the base model, Qwen4-35B-A3B, tensor for tensor in total: the fine tune keeps the architecture and every tensor in it, which is what a fine tune should do. Cross check: the counted parameters at their stored widths reproduce the checkpoint index's own total size of 113,646,523,896 bytes exactly. The card's own table prints “35B total, 3B active”: the 3B active figure is the maker's and the recipe's, agreed by both, and this guide uses it as theirs. The 35B total is the body only, as the recipe's decomposition shows."
+        ],
+        [
+          "Where the other 21.8 billion parameters live:",
+          "in the embedding machinery. The architecture attaches a per layer embedding lookup built on n-gram tables, and counting those tensors in the checkpoint headers gives 20,480,458,752 parameters — 20.48 billion. At BF16 the table is 40.96 GB of the download, which is the vLLM recipe's 41 GB host memory figure for this architecture to within rounding; subtract the table from the measured weights and the remaining 72.69 GB is the recipe's 72.7 GB GPU resident figure the same way. The framework's two published numbers reconcile with the counted checkpoint to a tenth of a gigabyte. The rest of the count, beyond the 34.53 billion of transformer body: the token embedding, 248,320 rows of 2,048, counts 508,559,360; the vision tower, 27 layers at a hidden size of 1,152, counts 446,571,248; and the tensors filed under the MTP drafting prefix count 858,624,768. The recipe's rounder decomposition of the base architecture, 35B of body plus 20B of n-gram plus a 2B MTP module, is the same checkpoint described at announcement precision."
+        ],
+        [
+          "The download, measured:",
+          "the repository totals 113,676,521,681 bytes — 113.68 GB across 166 files, of which the 141 safetensors files are 113,646,721,576 bytes (113.65 GB) and the rest is the index, the tokenizer in two forms, the maker's own Python code, the licence and the card art. One precision only: BF16. Ant ships no FP8, no NVFP4 and no GGUF build of this model. Every quantised Venus already circulating, and some are circulating in volume, is a third party conversion."
+        ],
+        [
+          "The architecture behind the count:",
+          "40 layers, of which only every fourth is a full attention layer — 10 full attention layers and 30 linear attention layers, the hybrid the base model's recipe describes as a 3:1 interleave. Hidden size 2,048; 256 routed experts with 8 active per token plus a shared expert; a vocabulary of 248,320; one MTP layer for speculative drafting; and the 27 layer vision encoder for image and video input. The attention shape is what makes the cache small, and the memory section does that arithmetic."
+        ],
+        [
+          "Context and output:",
+          "the shipped configuration is 1,048,576 tokens, natively, with no serve time override needed. Generation defaults in the checkpoint: temperature 1.0, top_p 0.95, top_k 20. The card sets the reasoning default to xhigh effort, with low available for shorter reasoning: on an agent model whose output is tool calls and reasoning traces, that default is a settings decision with a rent bill attached, and it is yours to change."
+        ],
+        [
+          "The job it does:",
+          "Agent-Venus is an agent, not a chat model: the card's twenty capability benchmarks cover tool use, terminal and file work, browser use and computer use, and the family's pitch is capability with scope discipline, an agent trained to stay inside the request it was given. The 35B's scores are the maker's own runs, printed on the card: a 64.3 mean across the twenty capability benchmarks against its base model's 57.3, and 83.1 on OSWorld-Verified against the base's 61.2. No independent evaluation of this checkpoint was in hand when this guide was written, and the safety scores that are the family's reason to exist are likewise the maker's. The technical report is on arXiv (2612.39625) for readers who want the method."
+        ],
+        [
+          "Licence: Apache License 2.0, the stock text, shipped in the repository.",
+          "The full read is in the licence section below; the short version is that this is the cleanest paper in the family, and the sibling model's is not, which is why the section exists."
+        ]
+      ]
+    },
+    {
+      "heading": "The memory maths: a 113.65 GB download that bills your GPU for 72.7 GB",
+      "intro": "Two different numbers decide this rental, and confusing them is how a renter ends up with the wrong card. The download is 113.65 GB, and every byte of it has to arrive and sit on disk. But about 41 GB of it is the n-gram embedding table, and vLLM's recipe for this architecture offloads that table to host RAM by default: the recipe's own prerequisite figures put the GPU resident weights at 72.7 GB in BF16, with 41 GB of host memory held for the table. Both budgets matter. A card has to fit the resident figure plus cache; a host has to carry the table plus its own runtime. This guide checks every card both ways, because a renter who turns the offload off, or whose stack does not support it, is back to the full 113.65 GB. The cache, from the config: only 10 of the 40 layers are full attention layers, and each stores keys and values for just 2 key value heads of dimension 256. The 30 linear attention layers keep a fixed size recurrent state instead of a growing cache, and the sparse attention indexer keeps its own small cache on top, which the recipe runs in FP8.",
+      "cols": [
+        "The figure",
+        "The maths"
+      ],
+      "rows": [
+        [
+          "Cache figure 1",
+          "Cache per token = 10 full attention layers × 2 KV heads × 256 dimensions × 2 (keys and values) = 10,240 values per token."
+        ],
+        [
+          "Cache figure 2",
+          "In BF16 (2 bytes a value): 20,480 bytes a token, so a 262,144 token sequence costs 5.37 GB of cache and a full 1,048,576 token sequence costs 21.47 GB. The MTP drafting layer is one more full attention layer; held in the same pool it adds at most a tenth again, 22,528 bytes a token, 23.62 GB per full window."
+        ],
+        [
+          "Cache figure 3",
+          "In FP8: half of that, 10,240 bytes a token, 10.74 GB per full window. In the recipe's native NVFP4 cache: about 3.6 times smaller than BF16 by the recipe's own figure, about 5,689 bytes a token, about 5.97 GB per full window. The indexer's cache sits on top of these figures: at most 1,280 bytes a token in FP8 by the config's indexer dimensions, before its own 4 to 1 compression, so at most about 1.34 GB across a full window and in practice a quarter of that. The linear layers' state is fixed at roughly 63 MB per concurrent sequence at the config's FP32 state width, derived from its head counts, and does not grow with context."
+        ]
+      ],
+      "after": "Set against the weights, per card, at the 0.9 memory fraction the frameworks use by default:"
+    },
+    {
+      "heading": "Set against the weights, per card",
+      "cols": [
+        "The card",
+        "The fit"
+      ],
+      "rows": [
+        [
+          "One H200 (141 GB), every way:",
+          "fully resident at the example's 256K window, 113.65 + 5.37 = 119.02 GB against a 126.9 GB budget — fits. Fully resident at the full 1M window, 113.65 + 21.47 = 135.12 GB — over the 126.9 GB budget, and inside the raw 141 GB only with 5.88 GB left for the runtime and activations, which is not a plan. With the offload, 72.7 + 21.47 = 94.17 GB — the full window fits with room. The H200 is the smallest card that serves this model at full length, and it needs the offload to do it."
+        ],
+        [
+          "One RTX PRO 6000 (96 GB):",
+          "fully resident never fits, 113.65 GB is more than the card. With the offload at 256K, 72.7 + 5.37 = 78.07 GB against an 86.4 GB budget — fits. At the full window in a BF16 cache, 94.17 GB is over budget and inside the raw card only on paper. With the NVFP4 cache, 72.7 + 5.97 = 78.67 GB — the full window fits, and the cache precision becomes the price of the window on this card."
+        ],
+        [
+          "One B200 (192 GB) or B300 (288 GB):",
+          "everything fits every way — 135.12 GB fully resident at full window against budgets of 172.8 and 259.2 GB. These cards are bought for concurrency and cache room, not for fit."
+        ],
+        [
+          "One H100 (80 GB):",
+          "fully resident is impossible by 33.65 GB. With the offload, the resident weights alone are 72.7 GB against a 72.0 GB budget — over before the first token of cache. Raising the memory fraction buys the weights and leaves almost nothing to serve with. There is no honest single 80 GB route for the official build, and the recipe agrees: it names this card only for an FP8 checkpoint this fine tune does not have."
+        ],
+        [
+          "Two cards (TP2), fully resident:",
+          "the split is 56.82 GB of weights per card, and the cache splits with it. On two H100s, a full 1M window costs 10.74 GB of cache a card: 67.56 GB a card against a 72.0 GB budget — fits, with the offload unnecessary. On two H200s or two RTX PRO 6000s the same split is roomy. Splitting is the only way 80 GB cards run Ant's build, and it costs two cards' rent to do what one 141 GB card does alone."
+        ],
+        [
+          "The 4 bit catalogue figure, for the record:",
+          "our model page works from the 35B name and lists nominal sizes of 70 GB at full precision, 35 GB at 8 bit and 18 GB at 4 bit. Those are the name count halved and quartered, not measurements: the measured full precision build is 113.65 GB, and no official 8 bit or 4 bit build exists to measure. Size from the figures in this guide. A correction to the model page has been flagged separately; it is not folded into this draft."
+        ]
+      ]
+    },
+    {
+      "heading": "The serving routes, and how far each has actually got",
+      "intro": "One framework is documented for this checkpoint: vLLM, through the base model's recipe, on a dedicated image. The card is unusually candid about the state of its own examples, and the GitHub notes are more candid still. Read together, they describe a model whose serving story is written but not yet run.",
+      "cols": [
+        "Route",
+        "Status",
+        "What the record says"
+      ],
+      "rows": [
+        [
+          "The maker's example — one GPU, 256K, configuration checked only",
+          "Configuration checks only; end-to-end GPU inference not verified (maker's own words)",
+          "The maker's example — one GPU, 256K, configuration checked only. The card's quick start serves the checkpoint at tensor parallel 1 with the window pinned to 262,144, prefix caching on, and the qwen4 tool call and reasoning parsers: vllm serve inclusionAI/Agent-Venus-35BA3B \\ --host 127.0.0.1 --port 8000 \\ --trust-remote-code \\ --tensor-parallel-size 1 \\ --max-model-len 262144 \\ --enable-prefix-caching \\ --enable-auto-tool-choice \\ --tool-call-parser qwen4 \\ --reasoning-parser qwen4 The sentence that governs this whole section is in the maker's GitHub notes, in its own words: the examples assume BF16 weights and a 256K window, one GPU for the 35B, and “these examples are based on configuration checks. End-to-end GPU inference has not been verified.” That is the maker grading its own homework before anyone else can. The routes in this guide are memory arithmetic and framework documentation, and they are labelled that way; the first renter to run this model end to end on a rented card is doing the verification the release skipped."
+        ],
+        [
+          "vLLM — a dedicated image, not a release",
+          "Dedicated qwen4 image or nightly; recipe names H200 / datacenter Blackwell / MI350X / MI355X",
+          "vLLM — a dedicated image, not a release. The recipe the card links states that serving this architecture runs from the vllm/vllm-openai:qwen4 image or a nightly wheel on NVIDIA, and the vllm/vllm-openai-rocm:qwen4 image on AMD. No released vLLM serves it. The recipe's prerequisites name one H200 or one datacenter Blackwell card (B200, B300, GB200, GB300), one MI350X or MI355X, or two smaller PPUs this guide does not price, and name the H100 and DGX Spark only for the base model's FP8 checkpoint. Its serving notes carry the operational facts a renter needs: --max-model-len auto takes the full window when the cache allows and lowers it when it does not, logging the change at startup, so read your startup log before you believe your context length; the MTP module drafts 3 tokens; text only mode skips the vision encoder for text workloads; and the model was trained for a native NVFP4 KV cache, which is where the small cache figures in the memory section come from."
+        ],
+        [
+          "The checkpoint's own code, Transformers, and the agent harness",
+          "Trust-remote-code with the maker's own review warning; tool definitions are part of the deployment",
+          "The checkpoint ships its own code, and the card says to read it. The repository carries its own modelling, encoding, processing and tokenisation Python, its config declares a development Transformers version (5.26.0.dev0), and serving runs with --trust-remote-code. The card's own quick start warns, before the command, to review the repository's Python code before enabling the flag, because the flag lets that code run on your machine. That warning is the maker being straight with you; this guide repeats it at the same strength. On a rented box the exposure is bounded, but the review is part of the deployment, not an optional extra. Transformers is the library the card declares, and the checkpoint ships the code for it, so a direct Transformers load is the fallback route for evaluation and short runs. Neither the card nor the recipe publishes a node layout or a throughput for it, and this guide prices nothing on it. No second serving framework is named for this checkpoint on the card or in the recipe; if SGLang or another stack picks the architecture up, this page will say so when their own pages do."
+        ]
+      ],
+      "after": "The agent harness is part of the deployment. Venus is built to drive tools, and the card is specific that the backbone's default GUI action space degrades it: keep the vLLM parsers from the example and pass the Agent-Venus tool definitions, published in the maker's codebook, with each request. The 19 native desktop tools and the CUA skill the team released on Dec 25 are in the GitHub repository. A renter serving the bare model without its tool definitions is not running the thing the benchmarks describe."
+    },
+    {
+      "heading": "What it costs: rent, and nothing else that can be honestly priced",
+      "intro": "Card rents from the board snapshot checked Dec 28, 2026 (cheapest offer per card for each route, with the carried Community figures flagged in the table above; monthly = hourly × 730):",
+      "cols": [
+        "The route",
+        "The rent"
+      ],
+      "rows": [
+        [
+          "1× RTX PRO 6000, the cheapest fit:",
+          "1 × $1.69 (RunPod Community, carried) = $1.69/hr → $1,233.70/month. At the cheapest re read offer, 1 × $2.69 (RunPod Secure) = $2.69/hr → $1,963.70/month. Nebius lists the same card at $1.80/hr excluding VAT, re read Dec 28."
+        ],
+        [
+          "1× H200, the recipe's card:",
+          "1 × $3.59 (RunPod Community, carried) = $3.59/hr → $2,620.70/month. At the cheapest re read offer, 1 × $5.00 (Hyperstack) = $5.00/hr → $3,650.00/month."
+        ],
+        [
+          "1× B200, the headroom card:",
+          "1 × $5.98 (RunPod Community, carried) = $5.98/hr → $4,365.40/month. At the cheapest re read offer, 1 × $7.00 (Hyperstack) = $7.00/hr → $5,110.00/month. Lambda, re read Dec 28, lists $7.69."
+        ],
+        [
+          "2× H100 SXM, the split route:",
+          "2 × $2.69 (RunPod Community, carried) = $5.38/hr → $3,927.40/month. At the cheapest re read offer, 2 × $3.20 (Thunder Compute) = $6.40/hr → $4,672.00/month."
+        ],
+        [
+          "2× H200, the roomy split:",
+          "2 × $3.59 (RunPod Community, carried) = $7.18/hr → $5,241.40/month, for renters whose workload is concurrency bound rather than fit bound."
+        ]
+      ],
+      "after": "Cost per million tokens is not printed for any route, and neither is a cost per finished task, deliberately. No throughput figure exists for this model on any hardware in the maker's or the framework's public pages: no tokens per second, no benchmark table, no latency datapoint for the NVIDIA route. The recipe's only measured performance notes concern an Ascend build of the base model on hardware this board does not track, and they do not transfer. There is also no hosted price to divide against, because there is no hosted offer. When a measured rate for this checkpoint exists, this page will print the division. Until then the honest comparison is the one the table makes: what the card costs, what fits on it, and what the licence lets you do with the result. Verdict: at $1,233.70 a month on the cheapest fitting card, Agent-Venus-35BA3B is one of the least expensive serious agent models on this board to keep resident, and its licence is the cleanest in its own family. What the rent buys is known: a scope trained multimodal agent, Apache 2.0 paper, custody of the weights, your own concurrency, and a context your card can actually serve. What it does not buy yet is any measured speed, or a maker's example that has been run end to end. Rent short first, verify on your own tasks, then commit. Monthly = hourly × 730, computed exactly. No cost per million tokens is printed for any route: neither the maker nor the framework publishes a throughput for this model on any hardware, and a per token figure built without one would be an estimate dressed as a measurement. RunPod Community figures are carried in the Dec 28 snapshot, not re read that day; wherever a Community rate prices a route above, the cheapest re read alternative is printed beside it. Working budget means the card's memory times the 0.9 fraction serving frameworks use by default; the fit maths section shows its working. Routes no documentation names are not priced: no A100 route exists for this checkpoint, and no single card under 96 GB runs the official build."
+    },
+    {
+      "heading": "Licence — Apache License 2.0, read in full, and the sibling that is not",
+      "cols": [
+        "The licence",
+        "What it says"
+      ],
+      "rows": [
+        [
+          "Apache License 2.0 — the stock text, shipped in the repository",
+          "The 35BA3B checkpoint ships under the Apache License, Version 2.0, January 2004, and the licence file is inside the repository: a LICENSE file of 11,544 bytes whose text is the stock Apache text, read in full for this guide, with no added conditions, riders or extra terms anywhere in it. The card metadata agrees, tagged apache-2.0. The appendix names the copyright holder as Alibaba Cloud, the base model's owner, which is exactly what a fine tune of an Apache licensed base should carry. What the licence gives is the full Apache grant: use, copy, modify, merge, publish, distribute, sublicense and sell, for any purpose including commercial hosting and model as a service, with no revenue threshold, no user count trigger, no branding duty and no review. The conditions are the standard ones: keep the licence and notices, state your changes, and the software comes as is, without warranty. For a renter, this is the simplest paper this desk reads all year: if you can run it, you can sell time on it."
+        ],
+        [
+          "The sibling warning — Agent-Venus-125BA6B ships the Qwen Community License 1.0 instead",
+          "The warning belongs next to it, because the family ships two different licences and the download pages look alike. Agent-Venus-125BA6B, the larger sibling released the same week, is not Apache. Its repository ships the Qwen Community License 1.0, read in full for this guide: the grant is broad, but two conditions ride on it. A licensee whose commercial products pass 100 million monthly active users or US$20 million in monthly revenue must display the model name prominently on the product's interface; and a licensee or affiliate that conducts a Model as a Service or AI Work Assistant business must obtain a separate licence from Qwen before any commercial use of the model or its derivatives, with internal use carved out only while nothing reaches a third party. An AI Work Assistant is defined in the licence as an AI product primarily for coding or office productivity, which is uncomfortably close to what an agent model is for. None of this touches the 35B model in this guide. All of it touches the upgrade path: a team that builds on the 35B under Apache and later moves to the 125B for capability crosses a licence boundary on the way, and should read the sibling's file before the weights finish downloading."
+        ]
+      ]
+    }
+  ],
+  "licenceTitle": "How we check",
+  "licenceBody": "The repository: inclusionAI/Agent-Venus-35BA3B (revision b462b7c0) on Hugging Face — file tree and byte totals via the API, config.json, generation_config.json, safetensors parameter metadata, model.safetensors.index.json, README and the LICENSE file, read Dec 28, 2026. The sibling: inclusionAI/Agent-Venus-125BA6B (revision 9a2d2b8b) — file tree, metadata and its LICENSE (Qwen Community License 1.0), read the same day. The maker's notes: the Agent-Venus GitHub repository — the serving examples, the one GPU and four GPU assumptions, and the statement that the examples are based on configuration checks with end to end GPU inference not verified — read Dec 28, 2026. Technical report: arXiv 2612.39625, as cited on the card. Serving: the vLLM recipe for Qwen4-35B-A3B — the architecture decomposition (35B body, 20B n-gram embeddings, 2B MTP), the GPU resident and host memory figures (72.7 GB and 41 GB in BF16), the hardware prerequisites, the dedicated qwen4 images, the NVFP4 cache figure and the serving notes — read Dec 28, 2026. The Venus card links this recipe for installation and hardware requirements; its figures describe the base model's architecture, which the fine tune shares tensor for tensor in total count. Rental prices: GPUJournal's board snapshot, checked Dec 28, 2026 — RunPod Community RTX PRO 6000 $1.69, H200 $3.59, B200 $5.98 and H100 SXM $2.69 (Community figures carried in that snapshot, not re read on the day), RunPod Secure RTX PRO 6000 $2.69, Hyperstack H200 $5.00 and B200 $7.00, Thunder Compute H100 SXM $3.20, Nebius RTX PRO 6000 $1.80 excluding VAT, per GPU per hour. Monthly = hourly × 730. The release: our news story, Ant Group releases Agent-Venus open weights (Dec 23, 2026), and the model pages, Agent-Venus-35BA3B and Agent-Venus-125BA6B in the catalogue. The catalogue's nominal size figures for this model are superseded by the measurements in this guide, as flagged in the memory section. What could not be verified is printed as such in the text: any throughput for this model on any hardware (none published by the maker or the framework), any end to end serving run of the maker's examples (the maker states none has been verified), the behaviour of third party quantised conversions (unmeasured), and a hosted price for Agent-Venus (none is published). Every other figure in this guide traces to a record listed above and read on Dec 28, 2026.",
+  "honestyTitle": "Honest negatives",
+  "honestyNote": "The maker's examples have not been run. In the Venus Team's own words, its serving examples rest on configuration checks and end to end GPU inference has not been verified. Every route in this guide is documentation and arithmetic. Budget the first rental as a bring up, expect the dedicated image and the flags to move in the first weeks, and do not sign a long rental on a layout nobody has booted. There is no published speed, and no hosted alternative. No tokens per second exists for this checkpoint on any hardware, and Ant offers no API. A renter cannot comparison shop this model against a per token price, because there is nothing to compare it with. The decision is rent and verify, or wait. The name undercounts the machine you need. “35B” is the transformer body. The download is 113.65 GB, the fully resident GPU bill is 113.65 GB, and the only reason a sub 100 GB card works at all is a host RAM offload that needs about 41 GB of system memory standing by. Renters who size from the name, as our own model page's nominal figures do, will rent a card that cannot load the model. The 80 GB trap is one gigabyte wide. With the offload, the resident weights miss an H100's working budget by about 0.7 GB. That is close enough to invite an afternoon of flag tuning, and the recipe's own prerequisite list settles it in advance: the H100 is named for a different checkpoint. Do not spend rent rediscovering it. The default reasoning effort is the expensive one. The checkpoint defaults to xhigh reasoning effort. On an agent that bills you in output tokens and wall clock, the effort setting is the largest cost lever you control, and the card offers low for shorter reasoning. Price your workload at the effort you will actually run, and note the base model's recipe allows thinking to be switched off entirely where the Venus card offers low as its floor. Every quality figure is the maker's. The capability and safety tables are the Venus Team's own runs against its own harness choices, with no independent evaluation of this checkpoint in hand. The safety pitch is the product here, and it is exactly the part a renter should test on their own tasks before trusting: an agent's scope discipline is a behaviour, not a specification. The quantised builds are not Ant's, and the safety tuning is the question. Third party FP8, NVFP4 and GGUF conversions appeared within days, some with heavy download counts. They make the model fit cards the official build cannot, including single 80 GB and consumer cards. Whether the fine tune's scope and safety behaviour survives a stranger's 4 bit conversion is unmeasured by anyone, and it is the behaviour, not the benchmark average, that this model is for. If you run a conversion, you are running an untested variant of a safety product. Trust remote code is part of the install. The checkpoint ships its own Python and asks for the flag that runs it, against a development version of Transformers. The maker warns you to read the code first. On an agent deployment, where the model's whole job is acting on machines, that review is not boilerplate.",
+  "exits": [
+    [
+      "Compare prices",
+      "#/board"
+    ],
+    [
+      "The release story — Ant Group releases Agent-Venus open weights",
+      "#/story/ant-agent-venus-open-weights-dec-23"
+    ],
+    [
+      "The model page for Agent-Venus-35BA3B",
+      "#/model/agent-venus-35b-a3b"
+    ]
+  ],
+  "related": [
+    "deploy-mobius-1",
+    "deploy-ling-3-3-flash",
+    "deploy-magi-2"
+  ]
 }
 ];
 var FIND_RANKED = {
