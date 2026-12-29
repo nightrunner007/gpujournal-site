@@ -10750,6 +10750,309 @@ var ARTICLES = [
     "deploy-zaya1-5-8b-diffusion",
     "deploy-ling-3-2-flash"
   ]
+},
+{
+  "slug": "deploy-ling-3-3-flash",
+  "hubSlug": "model-deployment",
+  "title": "Deploy Ling-3.3-flash yourself — a 566.68 GB download, and the recipes start at eight 141 GB cards",
+  "excerpt": "Ling-3.3-flash is Ant Group inclusionAI's native multimodal MoE, released as downloadable weights on Dec 24, 2026. The safetensors metadata counts 564,465,283,888 parameters, about 4.5 billion more than the card's 560B headline, and the checkpoint measures 566.68 GB in FP8 across 53 files. Nothing about this model fits on a card: the maker's own recipes start at eight 141 GB class GPUs or a four card Blackwell tray. The cheapest route on the card's headline recipe is eight H200s at RunPod Community $3.59 per GPU per hour, $28.72 an hour, $20,965.60 a month (checked Dec 28, 2026), and the cheapest route priced entirely from rates re read on Dec 28 is four B300s at RunPod Secure $9.29 per GPU, $37.16 an hour. The comparison that decides most rentals is Ant's own API, listed on its developer pricing page at $1.40 per million output tokens on its third party platforms, because SGLang has published a real throughput for exactly one route, the four GB300 tray, and at that tray's rent the measured speed works out at $10.79 per million output tokens before speculative decoding. This guide measures the checkpoint, shows which recipes have actually been verified and which are listings, and prints that arithmetic.",
+  "publishedDate": "2026-12-28",
+  "readMinutes": 21,
+  "cta": [
+    [
+      "Compare GPU prices across every provider",
+      "#/board"
+    ],
+    [
+      "The model page for Ling-3.3-flash",
+      "#/model/ling-3-3-flash"
+    ]
+  ],
+  "ctaClosing": true,
+  "tldr": [
+    {
+      "label": "8× H200 — the cheapest route on the maker's headline recipe (SGLang dedicated image, TP8)",
+      "vram": "RunPod Community · H200",
+      "bestFit": "The card's standard serving command targets exactly this shape, eight 141 GB class cards at TP8, and SGLang ships a model specific image for it. Two flags. The SGLang cookbook's own coverage table marks H200 Unverified on H200: the recipe is published, a framework run on this hardware is not yet recorded there. And RunPod Community's rate is carried in the Dec 28 snapshot rather than re read that day; the cheapest re read H200 offer, Hyperstack at $5.00/GPU, puts the same node at $40.00/hr and $29,200.00/month.",
+      "price": "$28.72/hr · $20,965.60/mo"
+    },
+    {
+      "label": "4× B300 — the cheapest route priced entirely from re read rates (vLLM recipe shape, TP4)",
+      "vram": "RunPod Secure · B300",
+      "bestFit": "The card's vLLM recipe names four GPU Blackwell nodes, B300 or GB300, as a recommended shape, and every dollar of this row was re read on Dec 28. The weights take 141.67 GB of each 288 GB card, so this tray is bought for cache room, not for fitting the model. SGLang's cookbook marks its B300 row Unverified on B300, and the vLLM route itself is a source build today (see the serving section). Nebius lists the same card at $9.50/GPU, $38.00/hr for the tray, also re read Dec 28.",
+      "price": "$37.16/hr · $27,126.80/mo"
+    },
+    {
+      "label": "4× GB300 — the only verified route, and the only measured one (SGLang, TP4)",
+      "vram": "Verda · GB300",
+      "bestFit": "The cookbook's coverage table marks this one Verified on one host, the only verified row, and its benchmark section publishes real throughput: 1,776 output tokens a second across the tray at 32 concurrent requests with 1K input, standard decoding, on a source build of SGLang's Ling support. At this rent that is $10.79 per million output tokens; the DSpark draft raises the same point to 2,105.6 tokens a second, $9.10 per million. Verda's rate was re read Dec 28, the day it cut this card. Oracle OCI lists the same tray at $72.00/hr, a rate carried in the snapshot, if you want a second quote.",
+      "price": "$69.00/hr · $50,370.00/mo"
+    },
+    {
+      "label": "8× B200 — on the card's recipe, unverified in the cookbook (SGLang dedicated image, TP8)",
+      "vram": "RunPod Community · B200",
+      "bestFit": "The card groups B200 with H200 in its standard serving line, eight 141 GB class cards, although a B200 carries 192 GB and leaves about 102 GB a card after the weights at the benchmark memory fraction. The cookbook still marks it Unverified on B200. RunPod Community's rate is carried in the Dec 28 snapshot; the cheapest re read B200 offer, Hyperstack at $7.00/GPU, puts the node at $56.00/hr and $40,880.00/month.",
+      "price": "$47.84/hr · $34,923.20/mo"
+    },
+    {
+      "label": "8× H100 SXM — fits on paper, named by no recipe (memory maths only)",
+      "vram": "RunPod Community · H100 SXM",
+      "bestFit": "The shard arithmetic alone fits: 70.84 GB of weights on an 80 GB card. The recipes close the door. The card's vLLM recipe runs at a 0.85 memory fraction, a 68.0 GB budget on this card, which is less than the shard; SGLang's benchmark fraction of 0.90 leaves 1.16 GB a card, against 10.87 GB for one full window sequence of cache. No framework page names H100 for this model. Priced here because renters will ask; it is a calculation, not a route. The cheapest re read H100 SXM offer, Thunder Compute at $3.20/GPU, puts the paper node at $25.60/hr.",
+      "price": "$21.52/hr · $15,709.60/mo"
+    },
+    {
+      "label": "Hosted API — Ant Ling's own route (Ant Ling API Platform)",
+      "vram": "Ant Ling · hosted API",
+      "bestFit": "Ant Ling's developer pricing page, read Dec 28, 2026: direct billing in yuan at ¥2.20 per 1M input tokens, ¥0.22 per 1M cached input, ¥8.80 per 1M output, pay as you go with no minimum spend, and payment by personal Alipay only, with enterprise invoicing still under development. The same page lists the model on OpenRouter and ZenMux at $0.35 input, $0.035 cached input, $1.40 output per 1M, and tells you to check each platform for actual prices. The break even section uses the $1.40 output figure, labelled as Ant's listed third party rate, because it is the only dollar output price the maker itself publishes.",
+      "price": "$0.35 in / $0.035 cached / $1.40 out per 1M tokens (Ant's listed third-party rates)"
+    }
+  ],
+  "metricTitle": "The short answer",
+  "metricBody": "Rent the 8× H200 node if price decides it: RunPod Community at $28.72 an hour, $20,965.60 a month (checked Dec 28, 2026), running the FP8 checkpoint under SGLang's model specific image, the card's own headline recipe. Hold two facts with it: SGLang's cookbook has not yet recorded a verified run on H200, and the Community rate is carried rather than re read, with the re read version of the same node at Hyperstack costing $40.00 an hour. Rent the 4× B300 tray at $37.16 an hour from RunPod Secure if you want every dollar of the quote re read on the day and the cache room of 288 GB cards. Rent the 4× GB300 tray at $69.00 an hour from Verda if you want the one route a framework has verified and measured, accepting that its measured tokens cost more than the API's. And do the hosted comparison before any of it: Ant sells this model at a listed $1.40 per million output tokens, the H200 node would need to sustain about 5,700 output tokens a second, every second of the month, just to match that output price, and the one measured node in this guide, the GB300 tray, peaks at 1,776. Self hosting this model buys custody of the weights, the full 1M window on your own terms and a flat monthly bill. On the only measurement anyone has published, it does not buy cheaper tokens.",
+  "datedTables": [
+    {
+      "heading": "The launch framing, judged",
+      "intro": "Each headline claim was checked against the repository and the framework pages before a word was priced.",
+      "cols": [
+        "The claim",
+        "The verdict"
+      ],
+      "rows": [
+        [
+          "“560B parameters” — the count runs the other way.",
+          "The safetensors metadata counts 564,465,283,888, about 4.47 billion (0.8%) above the card's headline. SGLang's cookbook splits the difference and calls it approximately 564B. The counted total is the one to size from."
+        ],
+        [
+          "“25B active per token” — the maker's figure, printed as the maker's.",
+          "Nothing in the repository metadata settles an active count, and no framework page read for this guide confirms or corrects it, so this guide builds nothing on it; the one speed figure it uses is a measurement, not a derivation from active parameters."
+        ],
+        [
+          "“1M context” — shipped in the config, and it is the hybrid design that makes it affordable.",
+          "The configuration sets max_position_embeddings to 1,048,576 natively, no serve time override. Only 9 of the 72 layers keep a cache that grows with the sequence at all; the other 63 are linear attention layers with a fixed state. The memory section does the arithmetic: one full window sequence costs about 10.87 GB of growing cache, not the hundreds of gigabytes a dense attention stack of this size would need."
+        ],
+        [
+          "“Day one serving recipes” — one of them is verified.",
+          "SGLang's coverage table verifies the GB300 tray on one host and marks B300, B200 and H200 unverified; the card's vLLM recipe is a build from source. The recipes are real, published and specific. The verification record behind them is one tray deep."
+        ]
+      ]
+    },
+    {
+      "heading": "What you are actually downloading — the repository's file tree, config and safetensors metadata, read Dec 28, 2026",
+      "intro": "From the repository's file tree, config and safetensors metadata, read Dec 28, 2026 — sizes measured from the repository itself, parameters taken from the checkpoint metadata, not quoted from the announcement:",
+      "cols": [
+        "The fact",
+        "The detail"
+      ],
+      "rows": [
+        [
+          "The count:",
+          "564,465,283,888 parameters — 564.47 billion. In the checkpoint, 562,414,485,504 parameters are stored as FP8 E4M3 in 128 × 128 weight blocks, 2,050,243,440 stay BF16 (the vision encoder, the routing gates, the sparse attention indexers and the kv_b_proj projections, per the cookbook's list) and 554,944 are FP32. The card's own overview says 560B total and 25B active; the SGLang cookbook says approximately 564B. The architecture behind the count: 72 layers, the first 4 dense and the rest mixture of experts with 512 routed experts, 8 active per token plus one shared expert; a 27 layer vision encoder for image and video input inside the same download; vocabulary 157,184."
+        ],
+        [
+          "The download, measured:",
+          "the repository totals 566,710,255,189 bytes — 566.71 GB across 71 files, of which the 53 safetensors files are 566,681,940,319 bytes (566.68 GB) and the rest is the 20.27 MB index, the tokenizer and about 0.32 MB of model code you will be asked to trust and run. One precision only: there is no BF16 sibling repository and no smaller official build. If your cards cannot hold the FP8 checkpoint, there is no second official download to fall back on."
+        ],
+        [
+          "The attention split is the story:",
+          "each group of eight layers combines seven KDA linear attention layers with one CSA compressed sparse attention layer, 63 KDA and 9 CSA in total, in the card's own summary table. The CSA layers are the MLA family design: a latent of kv_lora_rank 512 plus a 64 wide rope part is all that is kept per token, and an indexer of 32 heads selects the top 2,048 positions from keys compressed at a ratio of 4. The KDA layers keep no per token cache at all. Section two turns this into memory numbers."
+        ],
+        [
+          "The draft checkpoint exists now, and downloads:",
+          "the DSpark speculative decoding draft, inclusionAI/Ling-3.3-flash-dspark, is a separate public repository of 12,857,471,025 bytes — 12.86 GB, its weights a single 12.86 GB safetensors file holding three BF16 layers. When this desk checked on Dec 25 the repository answered 401 and could not be downloaded; read again on Dec 28 it is public and ungated, last modified Dec 26. The SGLang numbers below show what it buys: about 1.36× the output speed across the cookbook's eight GB300 workloads, at the price of the extra download and the memory it sits in."
+        ],
+        [
+          "Context and output:",
+          "the shipped configuration is 1,048,576 tokens, natively; the weights impose no separate output cap in the config. Generation defaults in the checkpoint: temperature 1.0, top_p 0.95, top_k 20. Thinking is on by default in the chat template and can be switched off per request, which matters to your token bill in both directions: a self hosted node and the API both charge you for the reasoning you leave on."
+        ],
+        [
+          "The job it does:",
+          "Ant positions Ling-3.3-flash as an agent and document model: it scores 41 on the Artificial Analysis Intelligence Index v5.1.1, up 11 points on Ling-3.2-flash, with the gains concentrated in scientific reasoning, automation workflows and document understanding, all on the card's own figures. SGLang's cookbook adds a serving side check on the real weights: full GSM8K on the GB300 tray, 1,275 of 1,319 correct under standard decoding and 1,273 under DSpark, which is a serving check, not a capability verdict."
+        ],
+        [
+          "Licence: MIT, declared in the card metadata, with no licence file in the repository.",
+          "The full read is in the licence section below; the short version is that the Hugging Face card declares MIT in its metadata and its licence tag, the README carries no licence text, and no file named LICENSE ships among the 71 files. Ordinary use, modification, fine tuning and selling are what MIT permits; what you hold is a metadata declaration, not a licence document in the download."
+        ]
+      ]
+    },
+    {
+      "heading": "The memory maths: 566.68 GB of weights, and a cache that barely grows",
+      "cols": [
+        "The figure",
+        "The maths"
+      ],
+      "rows": [
+        [
+          "The shard and the growing cache",
+          "Two numbers decide every route in this guide. The first is the shard: the checkpoint is one FP8 build, so at tensor parallel 8 each card holds 70.84 GB of weights, and at tensor parallel 4 each card holds 141.67 GB. The second is the cache, and this is where the hybrid design earns its keep. Only the 9 CSA layers cache per token. Each keeps a latent of 512 values plus the 64 value rope part, 576 values per token per layer, and SGLang serves that cache in BF16: 576 × 2 bytes × 9 layers = 10,368 bytes per token. One full 1,048,576 token sequence therefore costs 10.87 GB of growing cache, held on each tensor parallel rank, because the cookbook instructs you to keep context parallelism off so each rank retains the CSA index keys. The indexer's own compressed keys sit on top of that and are not sized in any page read for this guide; treat the 10.87 GB as the floor for a full window sequence, not the ceiling."
+        ],
+        [
+          "The KDA fixed state",
+          "The 63 KDA layers charge a different, fixed toll. A linear attention layer holds a state of 64 heads × 128 × 128 values, 1,048,576 values, whatever the sequence length: across 63 layers that is 66,060,288 values per concurrent sequence, about 264.24 MB at FP32 or 132.12 MB at BF16, sharded by heads across the tensor parallel ranks. It does not grow with context. What it grows with is concurrency: at 32 concurrent sequences, the cookbook's own benchmark setting, the fixed state alone is about 8.45 GB across the node at FP32 before any CSA cache is counted. Long context is nearly free on this model; wide concurrency is what eats the memory the weights leave behind."
+        ]
+      ]
+    },
+    {
+      "heading": "Set against the weights, per GPU",
+      "cols": [
+        "The split",
+        "The fit"
+      ],
+      "rows": [
+        [
+          "8× H200, 141 GB a card, TP8:",
+          "weights 70.84 GB a card. At the 0.90 memory fraction SGLang used for its own benchmarks, the budget is 126.9 GB a card and about 56.06 GB a card remains for cache, KDA state, vision inputs and CUDA graphs. Five full window sequences of CSA cache fit in that remainder on paper, at 10.87 GB each, before state and activations take their share. The 1M window is genuinely usable on this node; very wide long context concurrency is where it will bind."
+        ],
+        [
+          "8× B200, 192 GB a card, TP8:",
+          "the same 70.84 GB shard leaves about 101.96 GB a card at the 0.90 fraction. Nothing about fitting is in question on this node; you are paying for concurrency headroom the H200 node does not have."
+        ],
+        [
+          "4× GB300 or 4× B300, 288 GB a card, TP4:",
+          "weights 141.67 GB a card, about 117.53 GB a card spare at the 0.90 fraction. The GB300 tray is the shape SGLang verified and benchmarked, including retrieval checks out to 128K in its functional tests; its published tests did not cover the full 1M window, and this guide does not claim they did."
+        ],
+        [
+          "8× H100, 80 GB a card, TP8:",
+          "the shard fits the card and nothing else does. The card's vLLM recipe runs at a 0.85 memory fraction: budget 68.0 GB, which is 2.84 GB less than the shard itself. At SGLang's 0.90 the spare is 1.16 GB a card, against 10.87 GB for a single full window sequence of cache and about 264 MB of fixed state per sequence. There is no honest H100 route for this checkpoint today, whatever the shard division suggests."
+        ],
+        [
+          "Anything smaller:",
+          "four cards is the floor the memory sets, and only 288 GB cards clear it at TP4. Two card and single card shapes are not a matter of recipes; 566.68 GB does not divide into them. Quantised third party builds may appear, as one did for Ling-3.2-flash's generation, but none is published by the maker and none is priced here."
+        ]
+      ]
+    },
+    {
+      "heading": "The serving routes, and which ones have actually been run",
+      "cols": [
+        "Route",
+        "What the record says"
+      ],
+      "rows": [
+        [
+          "SGLang — the primary route, and the only one with a verification record",
+          "SGLang is the primary route, and the only one with a verification record. The maker ships a model specific image, lmsysorg/sglang:ling-3.3-flash, so this is a released artefact, not a branch build, and the cookbook page carries the full matrix: 4× GB300 at TP4, 8× B200 and 8× H200 at TP8, DSpark speculative decoding, HiCache tiering and prefill decode disaggregation, with a command generator. Its coverage table is the honest centre of this guide: GB300 verified on one host; B300, B200 and H200 each marked unverified. The benchmark numbers in the cost section were measured on a source build of SGLang's Ling support rather than the release image, a distinction the cookbook itself prints and this guide keeps. The server requires --trust-remote-code: the repository ships about 0.32 MB of Python across eight files, including its own multimodal processor, and running this model means running Ant's code on your node. That is normal for this generation of open weights and it is still worth saying out loud."
+        ],
+        [
+          "vLLM — the second route, and today it is a source build",
+          "vLLM is the second route, and today it is a source build. The card's recipe is explicit: clone the repository, install editable with the precompiled flag, then serve at TP8 on eight 141 GB class cards (it names H20-3e and H200) or on four GPU Blackwell nodes (B300, GB300), at a 0.85 memory fraction with expert parallelism and prefix caching on. No released vLLM version is named on the card, and this guide prices nothing on a vLLM throughput, because none is published. If your serving stack is vLLM, budget the build and validation time the recipe implies; if it is not, the SGLang image is the faster door and the only measured one."
+        ],
+        [
+          "Transformers and everything else",
+          "Transformers and everything else: the repository carries its own modelling code and an auto_map pointing at it, so a Transformers load with remote code is possible in principle; neither the card nor the cookbook presents it as a serving route for a 566.68 GB checkpoint, and no throughput exists for it. This guide prices nothing on it. There is no GGUF, no AWQ and no smaller official quantisation; the FP8 checkpoint is the only artefact the maker ships."
+        ]
+      ],
+      "after": "How the numbers in this guide were produced. The parameter count and the download size were measured from the repository's own safetensors metadata and file tree through the Hugging Face API on Dec 28, 2026, not copied from the card. The cache figure is derived from the shipped config.json: 9 CSA layers × (512 latent + 64 rope) values × 2 bytes for the BF16 cache SGLang describes. The KDA state figure is derived the same way: 63 layers × 64 heads × 128 × 128 values. Rental prices come from GPUJournal's Dec 28, 2026 board snapshot; every rate in that snapshot that was carried rather than re read on Dec 28 is flagged where it is used, with the cheapest re read alternative beside it. The one throughput in this guide is SGLang's published GB300 benchmark, measured by the framework on a source build, with its benchmark settings named where the figure is used."
+    },
+    {
+      "heading": "What it costs: the one measured speed (SGLang, 4× GB300)",
+      "intro": "Start with the one hard measurement. On the 4× GB300 tray, SGLang's cookbook benchmark, seeded travel prompts, 512 output tokens, no cached input, benchmark flags --mem-fraction-static 0.90 --max-running-requests 32 --chunked-prefill-size 8192, reports aggregate output across the four cards. At Verda's $69.00 an hour for the tray (re read Dec 28, 2026), the arithmetic is:",
+      "cols": [
+        "Workload (SGLang, 4× GB300)",
+        "Output tokens/sec",
+        "Cost per 1M output tokens at $69.00/hr"
+      ],
+      "rows": [
+        [
+          "1K input, 32 concurrent, standard decoding",
+          "1,776.0",
+          "$10.79"
+        ],
+        [
+          "1K input, 32 concurrent, DSpark draft",
+          "2,105.6",
+          "$9.10"
+        ],
+        [
+          "1K input, 16 concurrent, standard",
+          "1,163.4",
+          "$16.47"
+        ],
+        [
+          "1K input, 1 request, standard",
+          "124.9",
+          "$153.46"
+        ],
+        [
+          "1K input, 1 request, DSpark draft",
+          "201.7",
+          "$95.03"
+        ]
+      ],
+      "after": "Framework measured, on a source build of SGLang's Ling support, not the release image; DSpark's geometric mean speedup across the cookbook's eight workloads was 1.36×, and its gain narrows as input length grows (1.18× at 32K input, four clients). These are output token costs on one tray at one rent. They are the only per token self host costs in this guide, because they are the only ones anyone has measured in public. Monthly = hourly × 730, computed exactly. A cost per million output tokens is printed for one route only, the GB300 tray, because the SGLang cookbook publishes a measured throughput for it and for no other hardware. For every other route this guide prints rent and the sustained output speed the node would need to match the hosted output price. RunPod Community figures are carried in the Dec 28 snapshot, not re read that day; wherever a Community rate prices a route above, the cheapest re read alternative is printed beside it. Routes no documentation names are not priced: no A100 route exists for this model in either framework's pages, and no single GPU route exists at all."
+    },
+    {
+      "heading": "The speed the rest have to beat, against the hosted $1.40 per 1M output",
+      "intro": "Against that, the hosted comparison. Ant Ling's pricing page lists the model's third party platform output price at $1.40 per million output tokens. The GB300 tray's best measured point, $9.10 with the draft, is about six and a half times that; its standard decoding point is about 7.7 times. For the routes nobody has measured, the honest form of the same question is the sustained speed each node would have to hold, around the clock for a month, for its rent to equal $1.40 per million output tokens:",
+      "cols": [
+        "Node",
+        "Rent",
+        "Sustained output needed vs $1.40/1M"
+      ],
+      "rows": [
+        [
+          "8× H200, RunPod Community (rate carried)",
+          "$28.72/hr",
+          "about 5,700 tok/s"
+        ],
+        [
+          "8× H200, Hyperstack (re read)",
+          "$40.00/hr",
+          "about 7,940 tok/s"
+        ],
+        [
+          "4× B300, RunPod Secure (re read)",
+          "$37.16/hr",
+          "about 7,370 tok/s"
+        ],
+        [
+          "8× B200, RunPod Community (rate carried)",
+          "$47.84/hr",
+          "about 9,490 tok/s"
+        ],
+        [
+          "4× GB300, Verda (re read)",
+          "$69.00/hr",
+          "about 13,690 tok/s — measured best is 1,776 standard, 2,105.6 with DSpark"
+        ]
+      ],
+      "after": "The GB300 row is the calibration for all the others: the one node anyone has measured reaches about an eighth of the speed its rent would need. The H200 and B300 nodes are faster per dollar on paper and may well beat the tray's tokens per second; until a framework publishes a run, any per token figure for them would be this guide estimating, and it does not. In monthly terms, the GB300 tray's $50,370.00 rent equals about 35.98 billion output tokens bought at the listed API price. The H200 node's $20,965.60 equals about 14.98 billion. Those are the volumes at which the flat bill starts to argue back, and only if the node can actually serve them, which is the unmeasured part."
+    },
+    {
+      "heading": "Licence — MIT as declared, with no licence file in the download",
+      "cols": [
+        "The licence",
+        "What it says"
+      ],
+      "rows": [
+        [
+          "MIT as declared, with no licence file in the download",
+          "Checked against the repository itself on Dec 28, 2026, because the difference matters and it is easy to get wrong. The Hugging Face card declares MIT in its metadata, and the repository carries the license:mit tag. The README contains no licence text, and no file named LICENSE ships among the repository's 71 files; the same is true of the DSpark draft repository, which also declares MIT in its metadata. So the accurate statement is: Ant Group publishes these weights under a declared MIT licence, and the declaration lives in the hosting metadata rather than in a licence document inside the download. MIT's terms, where they apply, are the permissive end of the field: use, copy, modify, merge, publish, distribute, sublicense and sell, with the copyright notice carried along. There is no revenue threshold, no security review clause and no model as a service condition of the kind this desk has had to print for other recent releases, and no geographic exclusion on the card. If your legal review needs the licence as a document rather than a metadata field, that gap is the one thing to raise before you build on it; it is the same gap this guide recorded for Ling-3.2-flash, and Ant has shipped the same way twice."
+        ]
+      ]
+    }
+  ],
+  "licenceTitle": "How we check",
+  "licenceBody": "Model repositories: inclusionAI/Ling-3.3-flash and inclusionAI/Ling-3.3-flash-dspark — file trees, config.json, generation_config.json, safetensors parameter metadata and model card, read via the Hugging Face API, Dec 28, 2026. Main repository created Dec 24, 2026, last modified Dec 25; draft repository last modified Dec 26. Serving: SGLang cookbook, Ling-3.3-flash, updated Dec 28, 2026 — hardware coverage table, memory and parallelism notes, DSpark section, GB300 streaming benchmark and GSM8K serving check. The model card's SGLang and vLLM quickstarts, read in the card, Dec 28, 2026. Hosted price: Ant Ling developer pricing, read Dec 28, 2026, page last updated Dec 26, 2026 — Ling-3.3-flash at ¥2.20 input, ¥0.22 cached input, ¥8.80 output per 1M tokens direct; $0.35 / $0.035 / $1.40 listed for OpenRouter and ZenMux; personal Alipay only; enterprise invoicing under development. Rental prices: GPUJournal board snapshot, checked Dec 28, 2026 — H200 RunPod Community $3.59/GPU and Hyperstack $5.00/GPU; B300 RunPod Secure $9.29/GPU and Nebius $9.50/GPU; GB300 Verda $17.25/GPU and Oracle OCI $18.00/GPU; B200 RunPod Community $5.98/GPU and Hyperstack $7.00/GPU; H100 SXM RunPod Community $2.69/GPU and Thunder Compute $3.20/GPU. Community and Oracle OCI rates are carried in that snapshot, as flagged wherever they are used; the rest were re read on Dec 28. Card memory figures used: H200 141 GB (the card's own 141 GB class), B200 192 GB, B300 288 GB, GB300 288 GB, H100 80 GB — the cards' published HBM sizes as carried by the framework pages and the board. Drafted Dec 28, 2026. Not published. Audit: hidden_files/2026-12-28-guide-ling-3-3-flash-draft.md",
+  "honestyTitle": "Honest negatives",
+  "honestyNote": "Verification is one tray deep. Of the four hardware shapes in SGLang's own coverage table, one is verified, and the benchmark was run on a source build rather than the shipped image. The card's headline recipe, eight H200s, is unverified in the cookbook as of Dec 28, 2026. That will very likely change within days; today it is the record, and a renter committing a month of node rent should know it. The cheap door to the hosted model is narrow. Ant's direct API bills in yuan and takes personal Alipay only; enterprise invoicing is listed as under development on the maker's own page. The dollar prices are Ant's listings for third party platforms, with Ant itself telling you to check the platform. Teams that cannot pay the direct route and cannot self host are relying on a listing, not a contract. Thinking is on by default, and it bills. The chat template reasons unless a request switches it off. On the API that is output tokens at ¥8.80 or a listed $1.40 per million; on your own node it is the difference between the benchmark's short outputs and whatever your workload actually generates. Every throughput figure in this guide was measured with 512 output tokens per request. You are running the maker's code. Both serving routes require trusting repository code, about a third of a megabyte of it, including the multimodal processor. Standard practice for this model generation, and a real line item for anyone whose security review has to pass it. There is no smaller official artefact. No BF16 build, no mid precision build, no GGUF. The FP8 checkpoint at 566.68 GB is the whole offer; hardware that cannot hold it waits for third party quantisations that do not exist yet for this model. The card's 560B is not the count. Minor, and in the unusual direction, the checkpoint is bigger than the headline. Anyone who sized a node from the rounded 560B and a one byte assumption lands about 6.7 GB light across the node before the BF16 held parts are counted. Size from 566.68 GB, the measured download.",
+  "exits": [
+    [
+      "Compare prices",
+      "#/board"
+    ],
+    [
+      "The release story — Ant Group releases Ling-3.3-flash's open weights",
+      "#/story/ant-ling-3-3-flash-open-weights-dec-24"
+    ],
+    [
+      "The model page for Ling-3.3-flash",
+      "#/model/ling-3-3-flash"
+    ]
+  ],
+  "related": [
+    "deploy-magi-2",
+    "deploy-glm-5-4",
+    "deploy-ling-3-2-flash"
+  ]
 }
 ];
 var FIND_RANKED = {
